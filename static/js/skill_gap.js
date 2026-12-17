@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     datasets: [
                         {
                             data: [readiness, Math.max(0, 100 - readiness)],
-                            backgroundColor: ["#7c3aed", "#e2e8f0"],
+                            backgroundColor: ["#1d4ed8", "#e7e5e0"],
                             borderWidth: 0,
                         },
                     ],
@@ -92,8 +92,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         {
                             label: "Required Skills",
                             data: [matched, partial, missing],
-                            backgroundColor: ["#22c55e", "#7c3aed", "#f59e0b"],
-                            borderRadius: 8,
+                            backgroundColor: ["#16a34a", "#1d4ed8", "#d97706"],
+                            borderRadius: 6,
                         },
                     ],
                 },

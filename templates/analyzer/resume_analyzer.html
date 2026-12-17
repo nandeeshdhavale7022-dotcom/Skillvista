@@ -14,7 +14,7 @@
 {% block content %}
 <section class="analyzer-header">
     <div>
-        <h1>AI Resume Analyzer</h1>
+        <h1>Resume Analyzer</h1>
         <p>Upload your PDF or DOCX resume to extract structured profile details, skills, and an indicative quality report.</p>
     </div>
     <div class="header-actions">
@@ -46,7 +46,7 @@
 
             <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drag and drop resume file or click to browse">
                 <div class="drop-zone-icon" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                         <polyline points="17 8 12 3 7 8"/>
                         <line x1="12" y1="3" x2="12" y2="15"/>
@@ -86,7 +86,7 @@
 
         <ul class="report-list">
             <li><strong>Information Extraction:</strong> Full name, email, phone number, education, projects, certifications, and work experience/internships.</li>
-            <li><strong>Skill Detection:</strong> Categorizes extracted technical skills and soft skills cleanly into SQLite.</li>
+            <li><strong>Skill Detection:</strong> Categorizes extracted technical skills and soft skills cleanly into your account.</li>
             <li><strong>Quality Assessment:</strong> Computes an indicative 0–100 structural score and flags missing sections and brief content.</li>
             <li><strong>Scanned PDF Guard:</strong> If a PDF has no readable text layer, SkillVista clearly reports extraction failure instead of inventing results.</li>
         </ul>

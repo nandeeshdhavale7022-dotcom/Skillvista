@@ -142,7 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     datasets: [
                         {
                             data: [score, Math.max(0, 100 - score)],
-                            backgroundColor: ["#7c3aed", "#e2e8f0"],
+                            backgroundColor: ["#1d4ed8", "#e7e5e0"],
                             borderWidth: 0,
                         },
                     ],
@@ -169,8 +169,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             {
                                 label: "Extracted Skills",
                                 data: [techCount, softCount],
-                                backgroundColor: ["#4f46e5", "#7c3aed"],
-                                borderRadius: 8,
+                                backgroundColor: ["#1d4ed8", "#78716c"],
+                                borderRadius: 6,
                             },
                         ],
                     },

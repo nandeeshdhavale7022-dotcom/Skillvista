@@ -120,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             datasets: [
                                 {
                                     data: [data.readiness.score, data.readiness.gap],
-                                    backgroundColor: ["#7c3aed", "#e2e8f0"],
+                                    backgroundColor: ["#1d4ed8", "#e7e5e0"],
                                     borderWidth: 0,
                                 },
                             ],
@@ -149,7 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             datasets: [
                                 {
                                     data: data.skill_distribution.counts,
-                                    backgroundColor: ["#4f46e5", "#a855f7"],
+                                    backgroundColor: ["#1d4ed8", "#78716c"],
                                     borderWidth: 0,
                                 },
                             ],
@@ -172,8 +172,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (ctx) {
                     const barColors =
                         data.matched_vs_missing.counts.length === 3
-                            ? ["#22c55e", "#7c3aed", "#f59e0b"]
-                            : ["#22c55e", "#f59e0b"];
+                            ? ["#16a34a", "#1d4ed8", "#d97706"]
+                            : ["#16a34a", "#d97706"];
                     new Chart(ctx, {
                         type: "bar",
                         data: {
@@ -212,8 +212,8 @@ document.addEventListener("DOMContentLoaded", () => {
                                 {
                                     label: "Match / Readiness (%)",
                                     data: data.job_role_comparison.scores,
-                                    backgroundColor: "#4f46e5",
-                                    borderRadius: 8,
+                                    backgroundColor: "#1d4ed8",
+                                    borderRadius: 6,
                                 },
                             ],
                         },

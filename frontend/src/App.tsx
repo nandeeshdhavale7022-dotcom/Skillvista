@@ -234,7 +234,7 @@ function App() {
       <main className="page-shell">
         <section className="page-heading">
           <div>
-            <p className="eyebrow">PLACEMENT DATA • LIVE BACKEND</p>
+            <p className="eyebrow">Placement data &middot; Live backend</p>
             <h1>Intelligent Data Analytics</h1>
             <p className="heading-copy">
               Explore job qualifications, skill demand, and anonymized student readiness.

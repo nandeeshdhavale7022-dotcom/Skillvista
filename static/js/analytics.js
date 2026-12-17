@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         tech.map((i) => i.name),
                         tech.map((i) => i.count),
                         "Occurrences",
-                        "#4f46e5",
+                        "#1d4ed8",
                         true
                     );
                 }
@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         soft.map((i) => i.name),
                         soft.map((i) => i.count),
                         "Occurrences",
-                        "#7c3aed",
+                        "#57534e",
                         true
                     );
                 }
@@ -142,18 +142,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 setPanelState("role_dist", dist.length > 0);
                 if (dist.length > 0 && !chartInstances.chartJobRoleDist) {
                     const rolePalette = [
-                        "#4f46e5",
-                        "#7c3aed",
-                        "#0ea5e9",
-                        "#10b981",
-                        "#f59e0b",
-                        "#ec4899",
-                        "#6366f1",
-                        "#14b8a6",
-                        "#f97316",
-                        "#8b5cf6",
-                        "#06b6d4",
-                        "#84cc16",
+                        "#1d4ed8",
+                        "#27272a",
+                        "#52525b",
+                        "#78716c",
+                        "#a8a29e",
+                        "#3b82f6",
+                        "#16a34a",
+                        "#d97706",
+                        "#0f766e",
+                        "#44403c",
+                        "#93c5fd",
+                        "#d6d3d1",
                     ];
                     renderDoughnutChart(
                         "chartJobRoleDist",
@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         roleSkills.map((s) => s.name),
                         roleSkills.map((s) => s.count),
                         `Required in ${data.selected_role}`,
-                        "#0ea5e9",
+                        "#1d4ed8",
                         true
                     );
                 }
@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         cols.map((c) => c.column),
                         cols.map((c) => c.missing_count),
                         "Missing Cells",
-                        "#f59e0b",
+                        "#d97706",
                         false
                     );
                 }
@@ -228,7 +228,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         missing.map((m) => m.name),
                         missing.map((m) => m.count),
                         "Missing Count",
-                        "#f59e0b",
+                        "#d97706",
                         true
                     );
                 }
@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         "chartStudentBreakdown",
                         ["Matched", "Partially Matched", "Missing"],
                         [bd.matched || 0, bd.partially_matched || 0, bd.missing || 0],
-                        ["#22c55e", "#7c3aed", "#f59e0b"]
+                        ["#16a34a", "#1d4ed8", "#d97706"]
                     );
                 }
             } catch (err) {

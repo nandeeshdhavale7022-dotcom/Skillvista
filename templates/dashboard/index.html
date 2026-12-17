@@ -25,7 +25,7 @@
                     Latest Analyzed Role:
                     <strong>{{ dashboard.latest_analyzed_role }}</strong>
                     {% if dashboard.latest_skill_gap %}
-                        &bull; <a href="{{ url_for('analyzer.skill_gap_results', analysis_id=dashboard.latest_skill_gap.id) }}" style="color:#ddd6fe;text-decoration:underline;">Gap Report</a>
+                        &bull; <a href="{{ url_for('analyzer.skill_gap_results', analysis_id=dashboard.latest_skill_gap.id) }}">Gap Report</a>
                     {% endif %}
                 </span>
             {% endif %}
@@ -35,16 +35,16 @@
                     <strong>{{ dashboard.latest_resume.original_filename }}</strong>
                     ({{ dashboard.latest_resume.parse_status }})
                     {% if dashboard.latest_quality_score is not none %}
-                        &bull; Quality: <strong>{{ dashboard.latest_quality_score }}/100</strong>
+                        &bull; Quality: <strong class="tabular-nums">{{ dashboard.latest_quality_score }}/100</strong>
                     {% endif %}
-                    &bull; <a href="{{ url_for('analyzer.resume_results', resume_id=dashboard.latest_resume.id) }}" style="color:#ddd6fe;text-decoration:underline;">View Report</a>
+                    &bull; <a href="{{ url_for('analyzer.resume_results', resume_id=dashboard.latest_resume.id) }}">View Report</a>
                 </span>
             {% endif %}
         </div>
     </div>
     <div class="welcome-actions">
         <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn-dash-primary">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="17 8 12 3 7 8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
@@ -57,11 +57,6 @@
 <!-- 4 Career Statistics Cards -->
 <section class="dash-stats-grid" aria-label="Career Statistics">
     <article class="dash-stat-card">
-        <div class="stat-icon stat-icon-purple">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-            </svg>
-        </div>
         <div class="stat-body">
             <span class="stat-title">Career Readiness Score</span>
             {% if dashboard.readiness_score is not none %}
@@ -87,11 +82,6 @@
     </article>
 
     <article class="dash-stat-card">
-        <div class="stat-icon stat-icon-indigo">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12"/>
-            </svg>
-        </div>
         <div class="stat-body">
             <span class="stat-title">Matched Skills</span>
             <strong class="stat-number">{{ dashboard.skills_overview.matched_count }}</strong>
@@ -106,13 +96,6 @@
     </article>
 
     <article class="dash-stat-card">
-        <div class="stat-icon stat-icon-amber">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="8" x2="12" y2="12"/>
-                <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-        </div>
         <div class="stat-body">
             <span class="stat-title">Missing Skills</span>
             <strong class="stat-number">{{ dashboard.skills_overview.missing_count }}</strong>
@@ -127,12 +110,6 @@
     </article>
 
     <article class="dash-stat-card">
-        <div class="stat-icon stat-icon-navy">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-        </div>
         <div class="stat-body">
             <span class="stat-title">Recommended Courses</span>
             <strong class="stat-number">{{ dashboard.recommended_courses_count }}</strong>
@@ -230,7 +207,7 @@
                             <span class="skill-chip chip-matched">{{ skill.name }}</span>
                         {% endfor %}
                         {% for skill in dashboard.skills_overview.soft_skills[:4] %}
-                            <span class="skill-chip" style="background:#ede9fe;color:#6d28d9;">{{ skill.name }}</span>
+                            <span class="skill-chip chip-soft-neutral">{{ skill.name }}</span>
                         {% endfor %}
                     {% endif %}
                 </div>
@@ -248,7 +225,7 @@
         <div class="dash-card-header">
             <div>
                 <h2>Recent Activity</h2>
-                <p>Chronological updates from your SQLite account records</p>
+                <p>Chronological updates from your account records</p>
             </div>
         </div>
 

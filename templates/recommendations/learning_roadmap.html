@@ -25,8 +25,8 @@
             <div class="card"><strong>{{ in_progress_count }}</strong><p class="text-muted">In progress</p></div>
             <div class="card"><strong>{{ roadmap_items|length - completed_count - in_progress_count }}</strong><p class="text-muted">Not started</p></div>
         </div>
-        <div style="height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 1.25rem;">
-            <div style="width: {{ progress }}%; height: 100%; background: linear-gradient(90deg, #4f46e5, #7c3aed);"></div>
+        <div style="height: 6px; background: var(--bg-raised); border-radius: 4px; overflow: hidden; margin-bottom: 20px;">
+            <div style="width: {{ progress }}%; height: 100%; background: var(--primary);"></div>
         </div>
         <div class="table-responsive">
             <table class="data-table">

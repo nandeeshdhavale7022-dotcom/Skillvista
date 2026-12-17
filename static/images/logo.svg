@@ -1,13 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SkillVista Logo">
-  <defs>
-    <linearGradient id="svGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e3a8a"/>
-      <stop offset="55%" stop-color="#4f46e5"/>
-      <stop offset="100%" stop-color="#7c3aed"/>
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#svGrad)"/>
-  <path d="M18 42 L28 26 L36 34 L46 19" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="46" cy="19" r="4" fill="#c4b5fd"/>
-  <circle cx="18" cy="42" r="3" fill="#ffffff"/>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#18181b"/>
+  <path d="M18 42 L28 28 L36 35 L46 20" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46" cy="20" r="4.25" fill="#60a5fa"/>
+  <circle cx="18" cy="42" r="2.75" fill="#ffffff"/>
 </svg>

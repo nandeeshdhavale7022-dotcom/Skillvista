@@ -14,12 +14,12 @@
 {% block content %}
 <section class="sg-header">
     <div>
-        <h1>AI-Powered Skill Gap Analysis</h1>
+        <h1>Skill Gap Analysis</h1>
         <p>Compare your extracted resume skills against target job roles using normalization, alias mapping, and Scikit-learn similarity.</p>
         {% if matched_role %}
-            <p class="small" style="color:#4f46e5;font-weight:600;">Selected Target Role: {{ matched_role }}</p>
+            <p class="small sg-selected-role">Selected Target Role: {{ matched_role }}</p>
         {% elif unmatched_target_role %}
-            <p class="small" style="color:#b45309;font-weight:600;">Saved Target Role &ldquo;{{ unmatched_target_role }}&rdquo; is not in the configured catalog below. Please select a supported role card.</p>
+            <p class="small sg-unmatched-role">Saved Target Role &ldquo;{{ unmatched_target_role }}&rdquo; is not in the configured catalog below. Please select a supported role card.</p>
         {% endif %}
     </div>
     <div class="header-actions">
@@ -104,7 +104,7 @@
     <div class="dash-card-header">
         <div>
             <h2>Recent Skill Gap Reports</h2>
-            <p>Saved SQLite evaluations under your student account</p>
+            <p>Saved evaluations under your student account</p>
         </div>
         <a href="{{ url_for('analyzer.skill_gap_history') }}" class="card-link">View All History</a>
     </div>
