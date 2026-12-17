@@ -1,7 +1,7 @@
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 
 from models import ContactMessage, db
-from services import DashboardService
+from services import DashboardService, JobRoleService
 from utils.validators import validate_email
 
 main_bp = Blueprint("main", __name__)
@@ -15,6 +15,54 @@ def _is_json_request() -> bool:
     )
 
 
+def _build_hero_role_previews() -> list[dict]:
+    """Return real JobRole skill previews from the catalog for the landing page."""
+    summaries = JobRoleService.get_all_roles_summary()
+    preferred_order = [
+        "Software Developer",
+        "Data Analyst",
+        "Python Developer",
+        "Web Developer",
+    ]
+    by_title = {item["role"].title: item for item in summaries}
+    ordered = [by_title[title] for title in preferred_order if title in by_title]
+    for item in summaries:
+        if item not in ordered:
+            ordered.append(item)
+        if len(ordered) >= 4:
+            break
+
+    previews: list[dict] = []
+    for item in ordered[:4]:
+        role = item["role"]
+        required = (item["required_technical"] + item["required_soft"])[:6]
+        previews.append(
+            {
+                "title": role.title,
+                "category": role.category or "Role",
+                "required_skills": required,
+                "preferred_skills": item["preferred_technical"][:3],
+            }
+        )
+
+    if not previews:
+        for fallback in DashboardService.get_supported_job_roles()[:4]:
+            skills = [
+                part.strip().rstrip(".")
+                for part in fallback.get("summary", "").split(",")
+                if part.strip()
+            ][:5]
+            previews.append(
+                {
+                    "title": fallback["title"],
+                    "category": fallback.get("category", "Role"),
+                    "required_skills": skills,
+                    "preferred_skills": [],
+                }
+            )
+    return previews
+
+
 @main_bp.route("/")
 def home():
     """Render the SkillVista public home page."""
@@ -23,6 +71,7 @@ def home():
         "home.html",
         contact_form={},
         total_supported_roles=len(supported_roles),
+        hero_role_previews=_build_hero_role_previews(),
     )
 
 

@@ -45,39 +45,64 @@
                     </p>
                 </div>
 
-                <aside class="analysis-preview" aria-label="What a role report includes">
+                <aside class="analysis-preview" id="heroRoleMatcher" aria-label="What a role report includes">
                     <div class="dossier-header">
                         <div>
                             <p class="preview-kicker">What a role report includes</p>
                             <h2>Review the details, not just a score.</h2>
                         </div>
-                        <span class="dossier-role-tag">Python Developer</span>
+                        <span class="dossier-role-tag tabular-nums">{{ total_supported_roles }} roles</span>
                     </div>
 
-                    <div class="dossier-score-band">
-                        <div class="dossier-score-top">
-                            <span class="dossier-score-label">Sample readiness breakdown</span>
-                            <span class="dossier-score-value tabular-nums">78.5%</span>
+                    <div class="matcher-box" data-skill-gap-url="{{ url_for('analyzer.skill_gap') if current_student else url_for('auth.register') }}" data-logged-in="{{ 'true' if current_student else 'false' }}">
+                        <div class="matcher-tabs" role="tablist" aria-label="Preview target role">
+                            {% for role in hero_role_previews %}
+                                <button
+                                    type="button"
+                                    class="matcher-tab {% if loop.first %}active{% endif %}"
+                                    role="tab"
+                                    aria-selected="{{ 'true' if loop.first else 'false' }}"
+                                    data-role-title="{{ role.title }}"
+                                    data-role-category="{{ role.category }}"
+                                    data-role-skills='{{ role.required_skills | tojson }}'
+                                >
+                                    {{ role.title }}
+                                </button>
+                            {% endfor %}
                         </div>
+
+                        <div class="matcher-status-row">
+                            <span class="matcher-hint" id="matcherHint">Click skills you already have to preview readiness</span>
+                            <span class="matcher-score tabular-nums" id="matcherScore">0%</span>
+                        </div>
+
                         <div class="dossier-meter" aria-hidden="true">
-                            <div class="dossier-meter-fill" style="width: 78.5%;"></div>
+                            <div class="dossier-meter-fill" id="matcherBar" style="width: 0%;"></div>
                         </div>
-                        <div class="dossier-rubric-rows">
-                            <div class="dossier-rubric-row">
-                                <span class="rubric-skill">Python, Flask, Git</span>
-                                <span class="rubric-meta tabular-nums">Exact</span>
-                                <span class="rubric-status status-match">Matched</span>
-                            </div>
-                            <div class="dossier-rubric-row">
-                                <span class="rubric-skill">SQL / Relational DB</span>
-                                <span class="rubric-meta tabular-nums">cos 0.68</span>
-                                <span class="rubric-status status-partial">Partial</span>
-                            </div>
-                            <div class="dossier-rubric-row">
-                                <span class="rubric-skill">Pytest &amp; Docker</span>
-                                <span class="rubric-meta tabular-nums">Gap</span>
-                                <span class="rubric-status status-missing">Study next</span>
-                            </div>
+
+                        <div class="matcher-skills" id="matcherSkills">
+                            {% if hero_role_previews %}
+                                {% for skill in hero_role_previews[0].required_skills %}
+                                    <button type="button" class="matcher-skill-btn" data-skill="{{ skill }}" aria-pressed="false">
+                                        {{ skill }}
+                                    </button>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <div class="matcher-footer">
+                            <span class="matcher-gap-summary tabular-nums" id="matcherGapSummary">
+                                {% if hero_role_previews %}
+                                    0 of {{ hero_role_previews[0].required_skills|length }} matched
+                                {% endif %}
+                            </span>
+                            <a
+                                href="{{ url_for('analyzer.skill_gap', role=hero_role_previews[0].title) if current_student and hero_role_previews else url_for('auth.register') }}"
+                                class="matcher-action-link"
+                                id="matcherActionLink"
+                            >
+                                {% if current_student %}Run full gap report{% else %}Upload resume to check{% endif %}
+                            </a>
                         </div>
                     </div>
 
@@ -86,14 +111,14 @@
                             <span class="preview-number tabular-nums">01</span>
                             <div>
                                 <strong>Resume skills</strong>
-                                <p>Skills identified in the uploaded document.</p>
+                                <p>Skills identified in the uploaded PDF or DOCX document.</p>
                             </div>
                         </div>
                         <div class="preview-row">
                             <span class="preview-number tabular-nums">02</span>
                             <div>
                                 <strong>Role requirements</strong>
-                                <p>Matched, partially matched, and missing skills.</p>
+                                <p>Matched, partially matched, and missing skills from the catalog.</p>
                             </div>
                         </div>
                         <div class="preview-row">

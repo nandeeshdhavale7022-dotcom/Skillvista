@@ -131,3 +131,21 @@ def test_contact_form_validation_and_persistence(app, client):
         latest = ContactMessage.query.filter_by(email="priya@college.edu").first()
         assert latest is not None
         assert latest.subject == "Resume Upload Question"
+
+
+def test_home_hero_renders_interactive_role_matcher(app, client):
+    """Verify the hero role matcher renders real role tabs without fake static scores."""
+    from services import JobRoleService
+
+    with app.app_context():
+        JobRoleService.seed_sample_roles_if_needed(app.config["DATASET_FOLDER"])
+
+    res = client.get("/")
+    assert res.status_code == 200
+    html = res.data.decode("utf-8")
+
+    assert 'id="heroRoleMatcher"' in html
+    assert 'id="matcherSkills"' in html
+    assert "78.5%" not in html
+    assert "cos 0.68" not in html
+    assert "Python" in html

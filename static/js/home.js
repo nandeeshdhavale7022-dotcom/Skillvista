@@ -11,7 +11,87 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 2. Progressive-enhancement AJAX handling for the Contact Form
+    // 2. Interactive Hero Role & Skill Matcher (powered by real catalog roles)
+    const matcherBox = document.querySelector("#heroRoleMatcher .matcher-box");
+    if (matcherBox) {
+        const tabs = matcherBox.querySelectorAll(".matcher-tab");
+        const skillsWrap = document.getElementById("matcherSkills");
+        const scoreEl = document.getElementById("matcherScore");
+        const barEl = document.getElementById("matcherBar");
+        const summaryEl = document.getElementById("matcherGapSummary");
+        const actionLink = document.getElementById("matcherActionLink");
+        const baseActionUrl = matcherBox.dataset.skillGapUrl || "/register";
+        const isLoggedIn = matcherBox.dataset.loggedIn === "true";
+
+        const updateReadiness = () => {
+            if (!skillsWrap) {
+                return;
+            }
+            const buttons = Array.from(skillsWrap.querySelectorAll(".matcher-skill-btn"));
+            const total = buttons.length;
+            const matched = buttons.filter((btn) => btn.getAttribute("aria-pressed") === "true").length;
+            const pct = total > 0 ? Math.round((matched / total) * 100) : 0;
+
+            if (scoreEl) scoreEl.textContent = `${pct}%`;
+            if (barEl) barEl.style.width = `${pct}%`;
+            if (summaryEl) {
+                const missing = Math.max(0, total - matched);
+                summaryEl.textContent = `${matched} of ${total} matched · ${missing} gap${missing === 1 ? "" : "s"}`;
+            }
+        };
+
+        const bindSkillButtons = () => {
+            skillsWrap?.querySelectorAll(".matcher-skill-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const pressed = btn.getAttribute("aria-pressed") === "true";
+                    btn.setAttribute("aria-pressed", String(!pressed));
+                    updateReadiness();
+                });
+            });
+        };
+
+        tabs.forEach((tab) => {
+            tab.addEventListener("click", () => {
+                tabs.forEach((t) => {
+                    t.classList.remove("active");
+                    t.setAttribute("aria-selected", "false");
+                });
+                tab.classList.add("active");
+                tab.setAttribute("aria-selected", "true");
+
+                let skills = [];
+                try {
+                    skills = JSON.parse(tab.dataset.roleSkills || "[]");
+                } catch (err) {
+                    skills = [];
+                }
+
+                if (skillsWrap) {
+                    skillsWrap.innerHTML = "";
+                    skills.forEach((skillName) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "matcher-skill-btn";
+                        btn.dataset.skill = skillName;
+                        btn.setAttribute("aria-pressed", "false");
+                        btn.textContent = skillName;
+                        skillsWrap.appendChild(btn);
+                    });
+                    bindSkillButtons();
+                    updateReadiness();
+                }
+
+                if (actionLink && isLoggedIn && tab.dataset.roleTitle) {
+                    actionLink.href = `${baseActionUrl}?role=${encodeURIComponent(tab.dataset.roleTitle)}`;
+                }
+            });
+        });
+
+        bindSkillButtons();
+        updateReadiness();
+    }
+
+    // 3. Progressive-enhancement AJAX handling for the Contact Form
     const contactForm = document.getElementById("contactForm");
     const contactAlert = document.getElementById("contactAlert");
     const submitBtn = document.getElementById("contactSubmitBtn");
