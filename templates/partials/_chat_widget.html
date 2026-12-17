@@ -1,0 +1,85 @@
+<div
+    class="sv-chat-root"
+    id="svChatRoot"
+    data-chat-url="{{ url_for('chat.api_chat') }}"
+    data-authenticated="{{ 'true' if current_student else 'false' }}"
+    data-user-key="{{ current_student.id if current_student else 'guest' }}"
+>
+    <button
+        type="button"
+        class="sv-chat-trigger"
+        id="svChatTrigger"
+        aria-expanded="false"
+        aria-controls="svChatPanel"
+        aria-label="Open SkillVista Assistant"
+    >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Ask Assistant</span>
+    </button>
+
+    <section
+        class="sv-chat-panel"
+        id="svChatPanel"
+        role="dialog"
+        aria-label="SkillVista Placement Assistant"
+        hidden
+    >
+        <header class="sv-chat-header">
+            <div class="sv-chat-title-group">
+                <h2>Placement Assistant</h2>
+                <span class="sv-chat-mode" id="svChatMode">
+                    {% if current_student %}Workspace context{% else %}Catalog guide{% endif %}
+                </span>
+            </div>
+            <div class="sv-chat-header-actions">
+                <button
+                    type="button"
+                    class="sv-chat-icon-btn"
+                    id="svChatClear"
+                    aria-label="Clear conversation"
+                    title="Clear conversation"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6"/>
+                        <path d="M14 11v6"/>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="sv-chat-icon-btn"
+                    id="svChatClose"
+                    aria-label="Close assistant"
+                    title="Close"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="sv-chat-messages" id="svChatMessages" aria-live="polite"></div>
+
+        <div class="sv-chat-suggestions" id="svChatSuggestions"></div>
+
+        <form class="sv-chat-form" id="svChatForm" novalidate>
+            <input type="hidden" name="csrf_token" id="svChatCsrf" value="{{ csrf_token() }}">
+            <label for="svChatInput" class="sv-sr-only">Ask SkillVista Assistant</label>
+            <input
+                type="text"
+                id="svChatInput"
+                class="sv-chat-input"
+                placeholder="{% if current_student %}Ask about your resume, gaps, or roles{% else %}Ask about scoring, formats, or roles{% endif %}"
+                maxlength="1000"
+                autocomplete="off"
+                required
+            >
+            <button type="submit" class="sv-chat-send" id="svChatSend">Send</button>
+        </form>
+    </section>
+</div>

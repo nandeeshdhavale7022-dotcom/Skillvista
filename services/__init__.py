@@ -1,4 +1,5 @@
 from services.auth_service import AuthService
+from services.career_chat_service import CareerChatService
 from services.dashboard_service import DashboardService
 from services.dataset_analytics_service import DatasetAnalyticsService
 from services.essential_skills_pca_service import EssentialSkillsPcaService
@@ -12,6 +13,7 @@ from services.skill_normalization_service import SkillNormalizationService
 
 __all__ = [
     "AuthService",
+    "CareerChatService",
     "DashboardService",
     "DatasetAnalyticsService",
     "EssentialSkillsPcaService",
