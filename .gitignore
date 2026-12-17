@@ -1,0 +1,47 @@
+# Python byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+node_modules/
+frontend/dist/
+static/analytics-app/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.local
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Uploaded user resumes (keep folder structure)
+uploads/*
+!uploads/.gitkeep
+
+# Datasets (keep folder structure; ignore large local files if needed)
+dataset/*.csv
+dataset/*.xlsx
+dataset/*.json
+!dataset/.gitkeep
+!dataset/engineering_fresher_job_qualifications.csv
+
+# IDE / OS files
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/

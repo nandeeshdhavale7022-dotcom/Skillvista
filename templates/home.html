@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block title %}SkillVista — Placement Readiness{% endblock %}
+
+{% block body_class %}landing-page{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block main_content %}
+<main id="top">
+    <section class="hero-banner" id="hero">
+        <div class="container">
+            {% include 'partials/_flash.html' %}
+
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <p class="hero-kicker">STUDENT PLACEMENT PREPARATION</p>
+                    <h1>Understand your resume. Prepare for the role you want.</h1>
+                    <p class="hero-lead">
+                        Upload a PDF or DOCX resume, choose a job role, and review the skills your resume matches and the ones you may want to build.
+                    </p>
+
+                    <div class="hero-cta-group">
+                        <a href="{{ url_for('auth.register') }}" class="btn-hero-primary">
+                            Create an account
+                        </a>
+                        <a href="#job-roles" class="btn-hero-secondary">
+                            Explore example roles
+                        </a>
+                    </div>
+
+                    <ul class="hero-points">
+                        <li>PDF and DOCX uploads</li>
+                        <li>Role-by-role skill comparison</li>
+                        <li>Suggested next steps</li>
+                    </ul>
+                    <p class="hero-note">
+                        Readiness estimates are guidance for practice, not hiring decisions.
+                    </p>
+                </div>
+
+                <aside class="analysis-preview" aria-label="What a role report includes">
+                    <p class="preview-kicker">WHAT A ROLE REPORT INCLUDES</p>
+                    <h2>Review the details, not just a score.</h2>
+                    <div class="preview-row">
+                        <span class="preview-number">01</span>
+                        <div>
+                            <strong>Resume skills</strong>
+                            <p>Skills identified in the uploaded document.</p>
+                        </div>
+                    </div>
+                    <div class="preview-row">
+                        <span class="preview-number">02</span>
+                        <div>
+                            <strong>Role requirements</strong>
+                            <p>Matched, partially matched, and missing skills.</p>
+                        </div>
+                    </div>
+                    <div class="preview-row">
+                        <span class="preview-number">03</span>
+                        <div>
+                            <strong>Next steps</strong>
+                            <p>A learning plan based on the identified gaps.</p>
+                        </div>
+                    </div>
+                    <p class="preview-note">
+                        Check extracted skills before relying on a report; resume formatting can affect parsing.
+                    </p>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section section-light" id="features">
+        <div class="container">
+            <div class="section-heading">
+                <span class="section-tag">What you can do</span>
+                <h2>Review your resume and role fit in one place</h2>
+                <p>Use the results to guide your preparation, and check the extracted details for accuracy.</p>
+            </div>
+
+            <div class="features-grid">
+                <article class="feature-card">
+                    <span class="feature-index">01</span>
+                    <h3>Resume parsing</h3>
+                    <p>Extract skills and profile details from PDF and DOCX resumes.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">02</span>
+                    <h3>Quality checks</h3>
+                    <p>Review document structure, missing sections, and parsing issues.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">03</span>
+                    <h3>Role comparison</h3>
+                    <p>Compare extracted resume skills with the requirements for a selected role.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">04</span>
+                    <h3>Readiness estimate</h3>
+                    <p>See how matched and missing requirements affect the role-specific estimate.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">05</span>
+                    <h3>Role suggestions</h3>
+                    <p>Explore roles that align with the skills identified in your resume.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-index">06</span>
+                    <h3>Learning plan</h3>
+                    <p>Turn missing skills into a list of learning milestones to work through.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section section-tinted" id="how-it-works">
+        <div class="container">
+            <div class="section-heading">
+                <span class="section-tag">Your workflow</span>
+                <h2>From resume to next steps</h2>
+                <p>Review each stage and decide what you want to work on.</p>
+            </div>
+
+            <div class="steps-timeline">
+                <article class="step-card">
+                    <span class="step-number">01</span>
+                    <h3>Create a profile</h3>
+                    <p>Save your academic details and placement preferences.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">02</span>
+                    <h3>Upload your resume</h3>
+                    <p>Upload a PDF or DOCX file for parsing.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">03</span>
+                    <h3>Choose a role</h3>
+                    <p>Compare your resume with the skills listed for that role.</p>
+                </article>
+                <article class="step-card">
+                    <span class="step-number">04</span>
+                    <h3>Review the report</h3>
+                    <p>Check matches, gaps, and suggested learning milestones.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section section-light" id="job-roles">
+        <div class="container">
+            <div class="section-heading">
+                <span class="section-tag">Example roles</span>
+                <h2>Start with a role you’re interested in</h2>
+                <p>These are a few examples. The signed-in workspace includes {{ total_supported_roles }} roles to choose from.</p>
+            </div>
+
+            <div class="roles-grid">
+                <article class="role-card">
+                    <span class="role-badge">Engineering</span>
+                    <h3>Software Developer</h3>
+                    <p>Data structures, algorithms, object-oriented design, version control, and backend fundamentals.</p>
+                </article>
+                <article class="role-card">
+                    <span class="role-badge">Analytics</span>
+                    <h3>Data Analyst</h3>
+                    <p>SQL querying, spreadsheets, Python data work, and reporting.</p>
+                </article>
+                <article class="role-card">
+                    <span class="role-badge">Frontend</span>
+                    <h3>Web Developer</h3>
+                    <p>HTML, CSS, JavaScript, responsive interfaces, APIs, and databases.</p>
+                </article>
+                <article class="role-card">
+                    <span class="role-badge">Quality Engineering</span>
+                    <h3>QA Tester</h3>
+                    <p>Test planning, automation, bug tracking, and API validation.</p>
+                </article>
+                <article class="role-card">
+                    <span class="role-badge">Backend</span>
+                    <h3>Python Developer</h3>
+                    <p>Python, web services, databases, automation, and testing.</p>
+                </article>
+                <article class="role-card">
+                    <span class="role-badge">Data Science</span>
+                    <h3>Machine Learning Engineer</h3>
+                    <p>Data preparation, model evaluation, and machine learning workflows.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section section-tinted" id="about">
+        <div class="container about-grid">
+            <div class="about-copy">
+                <span class="section-tag">About the project</span>
+                <h2>A practical tool for placement preparation</h2>
+                <p class="about-statement">
+                    SkillVista brings resume parsing, role requirements, and skill-gap reports into one workflow for engineering students preparing for campus placements.
+                </p>
+                <a href="{{ url_for('auth.register') }}" class="btn-hero-primary">
+                    Create your profile
+                </a>
+            </div>
+            <div class="about-cards">
+                <article class="about-pillar-card">
+                    <h3>Resume and role in one view</h3>
+                    <p>Keep your uploaded resume and selected role connected to the report.</p>
+                </article>
+                <article class="about-pillar-card">
+                    <h3>Check the evidence</h3>
+                    <p>Review which skills were found and which role requirements remain unmatched.</p>
+                </article>
+                <article class="about-pillar-card">
+                    <h3>Use results as guidance</h3>
+                    <p>Parsing can miss details, so verify your resume information before acting on a result.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="landing-section section-light" id="contact">
+        <div class="container contact-grid">
+            <div class="contact-info">
+                <span class="section-tag">Contact</span>
+                <h2>Send a question or suggestion</h2>
+                <p>Use the form to share feedback or ask about the project. Your message is saved for review.</p>
+                <div class="contact-detail-item">
+                    <strong>Project focus</strong>
+                    <p>Engineering student placement preparation</p>
+                </div>
+            </div>
+
+            <div class="contact-form-card">
+                <h3>Send a message</h3>
+                <form method="POST" action="{{ url_for('main.contact') }}" class="form-stack">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label for="contact_full_name">Full name <span class="required">*</span></label>
+                            <input
+                                type="text"
+                                id="contact_full_name"
+                                name="full_name"
+                                value="{{ contact_form.get('full_name', '') }}"
+                                placeholder="Your full name"
+                                required
+                                minlength="2"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="contact_email">Email <span class="required">*</span></label>
+                            <input
+                                type="email"
+                                id="contact_email"
+                                name="email"
+                                value="{{ contact_form.get('email', '') }}"
+                                placeholder="you@college.edu"
+                                required
+                            >
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="contact_subject">Subject <span class="required">*</span></label>
+                        <input
+                            type="text"
+                            id="contact_subject"
+                            name="subject"
+                            value="{{ contact_form.get('subject', '') }}"
+                            placeholder="What is this about?"
+                            required
+                            minlength="3"
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label for="contact_message">Message <span class="required">*</span></label>
+                        <textarea
+                            id="contact_message"
+                            name="message"
+                            rows="4"
+                            placeholder="What would you like to share?"
+                            required
+                            minlength="10"
+                        >{{ contact_form.get('message', '') }}</textarea>
+                    </div>
+                    <button type="submit" class="btn-hero-primary btn-submit">
+                        Send message
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

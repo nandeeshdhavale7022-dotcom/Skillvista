@@ -1,0 +1,79 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Resume History{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analyzer.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="analyzer-header">
+    <div>
+        <h1>Resume Analysis History</h1>
+        <p>All resumes uploaded and analyzed under your SkillVista student account.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-primary btn-sm">Upload New Resume</a>
+    </div>
+</section>
+
+<section class="dash-card">
+    {% if resume_entries %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Original Filename</th>
+                        <th>Format</th>
+                        <th>Size (KB)</th>
+                        <th>Status</th>
+                        <th>Quality Score</th>
+                        <th>Skills Found</th>
+                        <th>Uploaded (UTC)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in resume_entries %}
+                        {% set resume = entry.resume %}
+                        <tr>
+                            <td>{{ resume.original_filename }}</td>
+                            <td>{{ resume.file_type.upper() }}</td>
+                            <td>{{ (resume.file_size_bytes / 1024)|round(1) }}</td>
+                            <td>
+                                <span class="badge {% if resume.parse_status == 'parsed' %}badge-success{% elif resume.parse_status == 'unreadable' %}badge-warning{% else %}badge-info{% endif %}">
+                                    {{ resume.parse_status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if resume.quality_score is not none %}
+                                    <strong>{{ resume.quality_score }}/100</strong>
+                                {% else %}
+                                    &mdash;
+                                {% endif %}
+                            </td>
+                            <td>{{ entry.skill_count }}</td>
+                            <td>{{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="table-actions">
+                                <a href="{{ url_for('analyzer.resume_results', resume_id=resume.id) }}" class="btn btn-outline btn-sm">View Report</a>
+                                <form method="POST" action="{{ url_for('analyzer.delete_resume', resume_id=resume.id) }}" class="inline-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="next_page" value="history">
+                                    <button type="submit" class="btn-danger-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="dash-empty-state">
+            <p><strong>No resume history found.</strong></p>
+            <p>Upload a PDF or DOCX resume to generate your first analysis report.</p>
+            <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-primary btn-sm">Upload Resume</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

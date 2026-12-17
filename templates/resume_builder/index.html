@@ -1,0 +1,237 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Resume Builder{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/resume_builder.css') }}">
+{% endblock %}
+
+{% block dashboard_scripts %}
+<script src="{{ url_for('static', filename='js/resume_builder.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="page-header resume-builder-header">
+    <div>
+        <h1>Resume Builder</h1>
+        <p class="text-muted">Enter your details, organize your experience, and download a clean PDF resume.</p>
+    </div>
+    <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-outline btn-sm">Analyze an existing resume</a>
+</section>
+
+<div class="resume-builder-layout">
+    <form method="POST" action="{{ url_for('resume_builder.index') }}" class="resume-builder-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <section class="builder-card">
+            <div class="builder-section-heading">
+                <div>
+                    <h2>Contact and profile</h2>
+                    <p>Start with the details employers need to reach you.</p>
+                </div>
+                <span class="builder-step">01</span>
+            </div>
+
+            <div class="builder-field-grid">
+                <label class="builder-field">
+                    Full name <span class="required">*</span>
+                    <input type="text" name="full_name" value="{{ form_data.full_name }}" maxlength="120" autocomplete="name" required>
+                </label>
+                <label class="builder-field">
+                    Professional title
+                    <input type="text" name="headline" value="{{ form_data.headline }}" maxlength="160" placeholder="e.g. Computer Science Student">
+                </label>
+                <label class="builder-field">
+                    Email
+                    <input type="email" name="email" value="{{ form_data.email }}" maxlength="150" autocomplete="email">
+                </label>
+                <label class="builder-field">
+                    Phone
+                    <input type="tel" name="phone" value="{{ form_data.phone }}" maxlength="25" autocomplete="tel">
+                </label>
+                <label class="builder-field">
+                    City or location
+                    <input type="text" name="location" value="{{ form_data.location }}" maxlength="160" autocomplete="address-level2">
+                </label>
+                <label class="builder-field">
+                    LinkedIn profile
+                    <input type="url" name="linkedin" value="{{ form_data.linkedin }}" maxlength="240" placeholder="https://linkedin.com/in/your-name">
+                </label>
+                <label class="builder-field builder-field-full">
+                    Portfolio or GitHub
+                    <input type="url" name="portfolio" value="{{ form_data.portfolio }}" maxlength="240" placeholder="https://github.com/your-name">
+                </label>
+                <label class="builder-field builder-field-full">
+                    Professional summary
+                    <textarea name="summary" rows="4" maxlength="1200" placeholder="Write a brief summary of your background and the work you want to do.">{{ form_data.summary }}</textarea>
+                </label>
+                <label class="builder-field builder-field-full">
+                    Skills
+                    <textarea name="skills" rows="3" maxlength="1800" placeholder="Add skills separated by commas, such as Python, SQL, teamwork">{{ form_data.skills }}</textarea>
+                    <span class="builder-hint">Separate skills with commas or new lines.</span>
+                </label>
+            </div>
+        </section>
+
+        <section class="builder-card">
+            <div class="builder-section-heading">
+                <div>
+                    <h2>Experience</h2>
+                    <p>Include internships, part-time work, volunteering, or relevant responsibilities.</p>
+                </div>
+                <span class="builder-step">02</span>
+            </div>
+            <div class="builder-entry-list" data-entry-list="experience">
+                {% for entry in entries.experience %}
+                    <fieldset class="builder-entry" data-entry>
+                        <legend>Experience {{ loop.index }}</legend>
+                        <div class="builder-field-grid">
+                            <label class="builder-field">
+                                Job title
+                                <input type="text" name="experience_title" value="{{ entry.title }}" maxlength="120" placeholder="e.g. Software Engineering Intern">
+                            </label>
+                            <label class="builder-field">
+                                Company
+                                <input type="text" name="experience_company" value="{{ entry.company }}" maxlength="160">
+                            </label>
+                            <label class="builder-field builder-field-full">
+                                Dates
+                                <input type="text" name="experience_dates" value="{{ entry.dates }}" maxlength="80" placeholder="e.g. May 2025 – Aug 2025">
+                            </label>
+                            <label class="builder-field builder-field-full">
+                                Description
+                                <textarea name="experience_details" rows="3" maxlength="700" placeholder="Describe your contribution and results.">{{ entry.details }}</textarea>
+                            </label>
+                        </div>
+                        <button type="button" class="builder-remove-entry" data-remove-entry aria-label="Remove this experience">Remove experience</button>
+                    </fieldset>
+                {% endfor %}
+            </div>
+            <button type="button" class="builder-add-entry" data-add-entry="experience">+ Add experience</button>
+        </section>
+
+        <section class="builder-card">
+            <div class="builder-section-heading">
+                <div>
+                    <h2>Projects</h2>
+                    <p>Show what you built and the tools or methods you used.</p>
+                </div>
+                <span class="builder-step">03</span>
+            </div>
+            <div class="builder-entry-list" data-entry-list="projects">
+                {% for entry in entries.projects %}
+                    <fieldset class="builder-entry" data-entry>
+                        <legend>Project {{ loop.index }}</legend>
+                        <div class="builder-field-grid">
+                            <label class="builder-field">
+                                Project name
+                                <input type="text" name="projects_name" value="{{ entry.name }}" maxlength="160">
+                            </label>
+                            <label class="builder-field">
+                                Project link
+                                <input type="url" name="projects_link" value="{{ entry.link }}" maxlength="240" placeholder="https://">
+                            </label>
+                            <label class="builder-field builder-field-full">
+                                Description
+                                <textarea name="projects_details" rows="3" maxlength="700" placeholder="Summarize the project, your contribution, and its outcome.">{{ entry.details }}</textarea>
+                            </label>
+                        </div>
+                        <button type="button" class="builder-remove-entry" data-remove-entry aria-label="Remove this project">Remove project</button>
+                    </fieldset>
+                {% endfor %}
+            </div>
+            <button type="button" class="builder-add-entry" data-add-entry="projects">+ Add project</button>
+        </section>
+
+        <section class="builder-card">
+            <div class="builder-section-heading">
+                <div>
+                    <h2>Education</h2>
+                    <p>List your degree, institution, and relevant academic details.</p>
+                </div>
+                <span class="builder-step">04</span>
+            </div>
+            <div class="builder-entry-list" data-entry-list="education">
+                {% for entry in entries.education %}
+                    <fieldset class="builder-entry" data-entry>
+                        <legend>Education {{ loop.index }}</legend>
+                        <div class="builder-field-grid">
+                            <label class="builder-field">
+                                Degree or program
+                                <input type="text" name="education_degree" value="{{ entry.degree }}" maxlength="160" placeholder="e.g. B.Tech in Computer Science">
+                            </label>
+                            <label class="builder-field">
+                                School or institution
+                                <input type="text" name="education_institution" value="{{ entry.institution }}" maxlength="180">
+                            </label>
+                            <label class="builder-field builder-field-full">
+                                Dates or graduation year
+                                <input type="text" name="education_dates" value="{{ entry.dates }}" maxlength="80" placeholder="e.g. 2023 – 2027">
+                            </label>
+                            <label class="builder-field builder-field-full">
+                                Relevant details
+                                <textarea name="education_details" rows="2" maxlength="500" placeholder="Optional: coursework, honors, or academic achievements.">{{ entry.details }}</textarea>
+                            </label>
+                        </div>
+                        <button type="button" class="builder-remove-entry" data-remove-entry aria-label="Remove this education entry">Remove education</button>
+                    </fieldset>
+                {% endfor %}
+            </div>
+            <button type="button" class="builder-add-entry" data-add-entry="education">+ Add education</button>
+        </section>
+
+        <section class="builder-card">
+            <div class="builder-section-heading">
+                <div>
+                    <h2>Certifications</h2>
+                    <p>Add relevant certifications or training you have completed.</p>
+                </div>
+                <span class="builder-step">05</span>
+            </div>
+            <div class="builder-entry-list" data-entry-list="certifications">
+                {% for entry in entries.certifications %}
+                    <fieldset class="builder-entry" data-entry>
+                        <legend>Certification {{ loop.index }}</legend>
+                        <div class="builder-field-grid">
+                            <label class="builder-field">
+                                Certification
+                                <input type="text" name="certifications_name" value="{{ entry.name }}" maxlength="160">
+                            </label>
+                            <label class="builder-field">
+                                Issuing organization
+                                <input type="text" name="certifications_issuer" value="{{ entry.issuer }}" maxlength="180">
+                            </label>
+                            <label class="builder-field builder-field-full">
+                                Date
+                                <input type="text" name="certifications_date" value="{{ entry.date }}" maxlength="80" placeholder="e.g. 2025">
+                            </label>
+                        </div>
+                        <button type="button" class="builder-remove-entry" data-remove-entry aria-label="Remove this certification">Remove certification</button>
+                    </fieldset>
+                {% endfor %}
+            </div>
+            <button type="button" class="builder-add-entry" data-add-entry="certifications">+ Add certification</button>
+        </section>
+
+        <div class="builder-submit-row">
+            <p>Your resume details are used to generate this PDF and are not saved to your account.</p>
+            <button type="submit" class="btn btn-primary">Download resume PDF</button>
+        </div>
+    </form>
+
+    <aside class="builder-guidance">
+        <div class="builder-guidance-card">
+            <span class="section-tag">Before you download</span>
+            <h2>Keep it clear and relevant</h2>
+            <ul>
+                <li>Put your most relevant experience and projects first.</li>
+                <li>Describe your own contribution, not only the team outcome.</li>
+                <li>Use specific results where you can support them.</li>
+                <li>Review names, dates, links, and spelling before sharing.</li>
+            </ul>
+            <a href="{{ url_for('analyzer.resume_analyzer') }}">Already have a resume? Analyze it instead.</a>
+        </div>
+    </aside>
+</div>
+{% endblock %}

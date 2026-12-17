@@ -1,0 +1,415 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<section class="dash-welcome-banner">
+    <div class="welcome-copy">
+        <span class="welcome-pill">
+            {% if student.degree or student.department %}
+                {{ student.degree or 'Student' }} &bull; {{ student.department or 'Engineering' }}
+            {% else %}
+                SkillVista Career Readiness Workspace
+            {% endif %}
+        </span>
+        <h1>Welcome back, {{ student.full_name }}!</h1>
+        <p>Track your career readiness, improve your skills and prepare for your dream job.</p>
+        <div class="welcome-meta">
+            <span>
+                Target Role:
+                <strong>{{ student.target_role or 'Not selected yet' }}</strong>
+            </span>
+            {% if dashboard.latest_analyzed_role %}
+                <span>
+                    Latest Analyzed Role:
+                    <strong>{{ dashboard.latest_analyzed_role }}</strong>
+                    {% if dashboard.latest_skill_gap %}
+                        &bull; <a href="{{ url_for('analyzer.skill_gap_results', analysis_id=dashboard.latest_skill_gap.id) }}" style="color:#ddd6fe;text-decoration:underline;">Gap Report</a>
+                    {% endif %}
+                </span>
+            {% endif %}
+            {% if dashboard.latest_resume %}
+                <span>
+                    Latest Resume:
+                    <strong>{{ dashboard.latest_resume.original_filename }}</strong>
+                    ({{ dashboard.latest_resume.parse_status }})
+                    {% if dashboard.latest_quality_score is not none %}
+                        &bull; Quality: <strong>{{ dashboard.latest_quality_score }}/100</strong>
+                    {% endif %}
+                    &bull; <a href="{{ url_for('analyzer.resume_results', resume_id=dashboard.latest_resume.id) }}" style="color:#ddd6fe;text-decoration:underline;">View Report</a>
+                </span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="welcome-actions">
+        <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn-dash-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Upload Resume</span>
+        </a>
+    </div>
+</section>
+
+<!-- 4 Career Statistics Cards -->
+<section class="dash-stats-grid" aria-label="Career Statistics">
+    <article class="dash-stat-card">
+        <div class="stat-icon stat-icon-purple">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-title">Career Readiness Score</span>
+            {% if dashboard.readiness_score is not none %}
+                <strong class="stat-number">{{ dashboard.readiness_score }}%</strong>
+                <span class="stat-sub">
+                    {% if dashboard.latest_analyzed_role %}
+                        Role: {{ dashboard.latest_analyzed_role }}
+                    {% else %}
+                        From latest skill gap analysis
+                    {% endif %}
+                </span>
+            {% else %}
+                <strong class="stat-number stat-empty">Not Analyzed</strong>
+                <span class="stat-sub">
+                    {% if dashboard.latest_quality_score is not none %}
+                        Resume Quality: {{ dashboard.latest_quality_score }}/100 (Role gap pending)
+                    {% else %}
+                        Upload &amp; analyze a resume to calculate
+                    {% endif %}
+                </span>
+            {% endif %}
+        </div>
+    </article>
+
+    <article class="dash-stat-card">
+        <div class="stat-icon stat-icon-indigo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-title">Matched Skills</span>
+            <strong class="stat-number">{{ dashboard.skills_overview.matched_count }}</strong>
+            <span class="stat-sub">
+                {% if dashboard.latest_skill_gap or dashboard.latest_analysis %}
+                    {{ dashboard.skills_overview.partial_count }} partially matched
+                {% else %}
+                    Awaiting skill gap analysis
+                {% endif %}
+            </span>
+        </div>
+    </article>
+
+    <article class="dash-stat-card">
+        <div class="stat-icon stat-icon-amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-title">Missing Skills</span>
+            <strong class="stat-number">{{ dashboard.skills_overview.missing_count }}</strong>
+            <span class="stat-sub">
+                {% if dashboard.latest_skill_gap or dashboard.latest_analysis %}
+                    Gaps identified to bridge
+                {% else %}
+                    Awaiting skill gap analysis
+                {% endif %}
+            </span>
+        </div>
+    </article>
+
+    <article class="dash-stat-card">
+        <div class="stat-icon stat-icon-navy">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-title">Recommended Courses</span>
+            <strong class="stat-number">{{ dashboard.recommended_courses_count }}</strong>
+            <span class="stat-sub">
+                {% if dashboard.recommended_courses_count > 0 %}
+                    Active roadmap &amp; career items
+                {% else %}
+                    Generated after gap analysis
+                {% endif %}
+            </span>
+        </div>
+    </article>
+</section>
+
+<!-- Skills Overview & Recent Activity -->
+<section class="dash-grid-2 dash-section">
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <div>
+                <h2>Skills Overview</h2>
+                <p>Breakdown from your actual resume and skill gap analysis records</p>
+            </div>
+            <a href="{{ url_for('analyzer.skill_gap') }}" class="card-link">View Details</a>
+        </div>
+
+        {% if dashboard.skills_overview.has_data %}
+            <div class="skills-progress-list">
+                <div class="progress-item">
+                    <div class="progress-meta">
+                        <span>Technical Skills</span>
+                        <strong>{{ dashboard.skills_overview.technical_count }} ({{ dashboard.skills_overview.technical_pct }}%)</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill fill-indigo" style="width: {{ dashboard.skills_overview.technical_pct }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="progress-item">
+                    <div class="progress-meta">
+                        <span>Soft Skills</span>
+                        <strong>{{ dashboard.skills_overview.soft_count }} ({{ dashboard.skills_overview.soft_pct }}%)</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill fill-purple" style="width: {{ dashboard.skills_overview.soft_pct }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="progress-item">
+                    <div class="progress-meta">
+                        <span>Matched Skills</span>
+                        <strong>{{ dashboard.skills_overview.matched_count }} ({{ dashboard.skills_overview.matched_pct }}%)</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill fill-green" style="width: {{ dashboard.skills_overview.matched_pct }}%;"></div>
+                    </div>
+                </div>
+
+                {% if dashboard.skills_overview.partial_count > 0 %}
+                <div class="progress-item">
+                    <div class="progress-meta">
+                        <span>Partially Matched Skills</span>
+                        <strong>{{ dashboard.skills_overview.partial_count }} ({{ dashboard.skills_overview.partial_pct }}%)</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill fill-purple" style="width: {{ dashboard.skills_overview.partial_pct }}%;"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="progress-item">
+                    <div class="progress-meta">
+                        <span>Missing Skills</span>
+                        <strong>{{ dashboard.skills_overview.missing_count }} ({{ dashboard.skills_overview.missing_pct }}%)</strong>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill fill-amber" style="width: {{ dashboard.skills_overview.missing_pct }}%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            {% if dashboard.skills_overview.technical_skills or dashboard.skills_overview.soft_skills or dashboard.skills_overview.matched_skills or dashboard.skills_overview.missing_skills %}
+                <div class="skill-chips-group">
+                    {% if dashboard.skills_overview.matched_skills or dashboard.skills_overview.partial_skills or dashboard.skills_overview.missing_skills %}
+                        {% for skill in dashboard.skills_overview.matched_skills[:6] %}
+                            <span class="skill-chip chip-matched">{{ skill.name }}</span>
+                        {% endfor %}
+                        {% for skill in dashboard.skills_overview.partial_skills[:4] %}
+                            <span class="skill-chip chip-partial">{{ skill.name }}</span>
+                        {% endfor %}
+                        {% for skill in dashboard.skills_overview.missing_skills[:6] %}
+                            <span class="skill-chip chip-missing">{{ skill.name }}</span>
+                        {% endfor %}
+                    {% else %}
+                        {% for skill in dashboard.skills_overview.technical_skills[:8] %}
+                            <span class="skill-chip chip-matched">{{ skill.name }}</span>
+                        {% endfor %}
+                        {% for skill in dashboard.skills_overview.soft_skills[:4] %}
+                            <span class="skill-chip" style="background:#ede9fe;color:#6d28d9;">{{ skill.name }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="dash-empty-state">
+                <p><strong>No skills overview available yet.</strong></p>
+                <p>Upload your resume to store it now; technical/soft skills and matched/missing indicators will populate once resume analysis is completed.</p>
+                <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-outline btn-sm">Go to Resume Analyzer</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <div>
+                <h2>Recent Activity</h2>
+                <p>Chronological updates from your SQLite account records</p>
+            </div>
+        </div>
+
+        {% if dashboard.recent_activities %}
+            <ul class="activity-timeline">
+                {% for activity in dashboard.recent_activities %}
+                    <li class="activity-item">
+                        <span class="activity-badge badge-{{ activity.type }}">{{ activity.badge }}</span>
+                        <div class="activity-info">
+                            <strong>{{ activity.title }}</strong>
+                            <p>{{ activity.detail }}</p>
+                        </div>
+                        <time class="activity-time">{{ activity.timestamp.strftime('%b %d, %H:%M') }}</time>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="dash-empty-state">
+                <p><strong>No activity recorded yet.</strong></p>
+                <p>Upload your first PDF or DOCX resume to start tracking your placement preparation history.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Analytics Charts (Chart.js powered by /api/dashboard/charts) -->
+<section class="dash-section">
+    <div class="dash-section-head">
+        <div>
+            <h2>Analytics &amp; Readiness Charts</h2>
+            <p>Visualizations loaded directly from your database via <code>/api/dashboard/charts</code></p>
+        </div>
+        <a href="{{ url_for('analytics.intelligent_analytics') }}" class="card-link">Open Analytics View</a>
+    </div>
+
+    <div id="chartsErrorBanner" class="dash-error-banner" hidden></div>
+
+    <div class="dash-grid-2" id="dashboardChartsRoot" data-charts-url="{{ url_for('dashboard.charts_api') }}">
+        <article class="dash-card chart-card">
+            <h3>Career Readiness</h3>
+            <div class="chart-loading" data-chart-loading="readiness">Loading chart data...</div>
+            <div class="chart-canvas-wrap" data-chart-wrap="readiness" hidden>
+                <canvas id="readinessGaugeChart"></canvas>
+            </div>
+            <div class="dash-empty-state" data-chart-empty="readiness" hidden>
+                <p>No career readiness score computed yet.</p>
+            </div>
+        </article>
+
+        <article class="dash-card chart-card">
+            <h3>Skill Distribution</h3>
+            <div class="chart-loading" data-chart-loading="skill_distribution">Loading chart data...</div>
+            <div class="chart-canvas-wrap" data-chart-wrap="skill_distribution" hidden>
+                <canvas id="skillDistributionChart"></canvas>
+            </div>
+            <div class="dash-empty-state" data-chart-empty="skill_distribution" hidden>
+                <p>No technical or soft skill distribution available yet.</p>
+            </div>
+        </article>
+
+        <article class="dash-card chart-card">
+            <h3>Matched vs Missing Skills</h3>
+            <div class="chart-loading" data-chart-loading="matched_vs_missing">Loading chart data...</div>
+            <div class="chart-canvas-wrap" data-chart-wrap="matched_vs_missing" hidden>
+                <canvas id="matchedMissingChart"></canvas>
+            </div>
+            <div class="dash-empty-state" data-chart-empty="matched_vs_missing" hidden>
+                <p>No matched vs missing skill comparison available yet.</p>
+            </div>
+        </article>
+
+        <article class="dash-card chart-card">
+            <h3>Job Role Comparison</h3>
+            <div class="chart-loading" data-chart-loading="job_role_comparison">Loading chart data...</div>
+            <div class="chart-canvas-wrap" data-chart-wrap="job_role_comparison" hidden>
+                <canvas id="jobRoleComparisonChart"></canvas>
+            </div>
+            <div class="dash-empty-state" data-chart-empty="job_role_comparison" hidden>
+                <p>Insufficient multi-role analysis records for comparison yet.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- Recommended Job Roles -->
+<section class="dash-section">
+    <div class="dash-section-head">
+        <div>
+            <h2>Explore Supported Job Roles</h2>
+            <p>Select a target job role to save your preference and inspect Skill Gap Analysis</p>
+        </div>
+    </div>
+
+    <div class="dash-roles-grid">
+        {% for role in dashboard.supported_roles %}
+            <article class="dash-role-card {% if student.target_role == role.title %}selected{% endif %}">
+                <div class="role-card-top">
+                    <span class="role-pill">{{ role.category }}</span>
+                    {% if student.target_role == role.title %}
+                        <span class="role-selected-tag">Current Target</span>
+                    {% endif %}
+                </div>
+                <h3>{{ role.title }}</h3>
+                <p>{{ role.summary }}</p>
+                <form method="POST" action="{{ url_for('dashboard.select_role') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="job_role" value="{{ role.title }}">
+                    <button type="submit" class="btn-role-select">
+                        Analyze for This Role
+                    </button>
+                </form>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Recent Recommendations -->
+<section class="dash-section">
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <div>
+                <h2>Recent Recommendations</h2>
+                <p>Personalized courses, certifications, projects, and target role matches</p>
+            </div>
+            <a href="{{ url_for('recommendations.learning_roadmap') }}" class="card-link">Open Roadmap</a>
+        </div>
+
+        {% if dashboard.roadmap_items or dashboard.recommendations %}
+            <div class="recommendations-list">
+                {% for item in dashboard.roadmap_items %}
+                    <article class="rec-item">
+                        <span class="rec-type">{{ item.resource_type or 'Course / Milestone' }}</span>
+                        <div>
+                            <strong>{{ item.milestone_title }}</strong>
+                            <p>Skill: {{ item.skill_name }} &bull; Status: {{ (item.completion_status or 'not_started').replace('_', ' ').title() }}</p>
+                        </div>
+                        {% if item.resource_url %}
+                            <a href="{{ item.resource_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Open</a>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+                {% for rec in dashboard.recommendations %}
+                    <article class="rec-item">
+                        <span class="rec-type">Career Match</span>
+                        <div>
+                            <strong>{{ rec.recommended_role_title }}</strong>
+                            <p>{{ rec.rationale or 'Recommended based on your skill gap profile.' }}</p>
+                        </div>
+                        {% if rec.match_score is not none %}
+                            <span class="badge badge-info">{{ rec.match_score|round(1) }}%</span>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="dash-empty-state">
+                <p><strong>No personalized recommendations yet.</strong></p>
+                <p>Courses, certifications, and project recommendations will appear here once your resume analysis and skill gap evaluation are completed.</p>
+                <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-primary btn-sm">Upload Resume to Begin</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

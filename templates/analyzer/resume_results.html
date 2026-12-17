@@ -1,0 +1,243 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Resume Analysis Report{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analyzer.css') }}">
+{% endblock %}
+
+{% block dashboard_scripts %}
+<script src="{{ url_for('static', filename='js/analyzer.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="analyzer-header">
+    <div>
+        <h1>Resume Analysis Report</h1>
+        <p>
+            <strong>File:</strong> {{ resume.original_filename }}
+            &bull; <strong>Format:</strong> {{ resume.file_type.upper() }}
+            &bull; <strong>Uploaded:</strong> {{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }} UTC
+        </p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-primary btn-sm">Analyze Another Resume</a>
+        <a href="{{ url_for('analyzer.resume_history') }}" class="btn btn-outline btn-sm">Resume History</a>
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline btn-sm">Dashboard</a>
+    </div>
+</section>
+
+{% if resume.parse_status == 'unreadable' %}
+    <section class="unreadable-banner">
+        <h2>Text Extraction Unsuccessful</h2>
+        <p>{{ resume.parse_error or 'No readable text could be extracted from this document.' }}</p>
+        <p>
+            Please upload a text-selectable PDF or a Microsoft Word (.docx) document. SkillVista does not fabricate analysis results for unreadable or scanned files.
+        </p>
+    </section>
+{% else %}
+    <!-- Quality Score & Disclaimer -->
+    <section class="dash-grid-2">
+        <article class="dash-card report-score-card">
+            <div class="score-chart-box">
+                <canvas
+                    id="resumeQualityChart"
+                    data-score="{{ quality_report.get('quality_score', 0) }}"
+                ></canvas>
+                <div class="score-center-label">
+                    <strong>{{ quality_report.get('quality_score', 0) }}</strong>
+                    <span>out of 100</span>
+                </div>
+            </div>
+
+            <div>
+                <h2>Resume Quality Score</h2>
+                <p class="text-muted">
+                    Evaluated {{ quality_report.get('word_count', 0) }} extracted words across contact details, education, skills, projects, experience, and certifications.
+                </p>
+                <div class="disclaimer-note">
+                    <strong>Important:</strong> {{ quality_report.get('disclaimer') }}
+                </div>
+                <p class="text-muted small" style="margin-top:0.65rem;">
+                    {{ quality_report.get('grammar_note') }}
+                </p>
+            </div>
+        </article>
+
+        <article class="dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h2>Extracted Personal &amp; Academic Details</h2>
+                    <p>Detected directly from your uploaded resume</p>
+                </div>
+            </div>
+
+            <div class="info-kv-grid">
+                <div class="info-kv-item">
+                    <span>Full Name</span>
+                    <strong>{{ extracted_info.get('full_name') or 'Not detected' }}</strong>
+                </div>
+                <div class="info-kv-item">
+                    <span>Email Address</span>
+                    <strong>{{ extracted_info.get('email') or 'Not detected' }}</strong>
+                </div>
+                <div class="info-kv-item">
+                    <span>Phone Number</span>
+                    <strong>{{ extracted_info.get('phone') or 'Not detected' }}</strong>
+                </div>
+                <div class="info-kv-item">
+                    <span>Word Count</span>
+                    <strong>{{ extracted_info.get('word_count', 0) }} words</strong>
+                </div>
+            </div>
+
+            <div style="margin-top:1rem;">
+                <strong>Education</strong>
+                {% if extracted_info.get('education') %}
+                    <ul class="report-list">
+                        {% for edu in extracted_info.get('education', []) %}
+                            <li>{{ edu }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small">No education details detected.</p>
+                {% endif %}
+            </div>
+        </article>
+    </section>
+
+    <!-- Extracted Skills & Chart -->
+    <section class="dash-grid-2 dash-section">
+        <article class="dash-card">
+            <h2>Extracted Skills</h2>
+            <div style="margin-top:0.75rem;">
+                <strong>Technical Skills ({{ extracted_info.get('technical_skills', [])|length }})</strong>
+                {% if extracted_info.get('technical_skills') %}
+                    <div class="chip-list">
+                        {% for skill in extracted_info.get('technical_skills', []) %}
+                            <span class="chip-tech">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small">No technical skills detected.</p>
+                {% endif %}
+            </div>
+
+            <div style="margin-top:1.1rem;">
+                <strong>Soft Skills ({{ extracted_info.get('soft_skills', [])|length }})</strong>
+                {% if extracted_info.get('soft_skills') %}
+                    <div class="chip-list">
+                        {% for skill in extracted_info.get('soft_skills', []) %}
+                            <span class="chip-soft">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small">No soft skills detected.</p>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="dash-card">
+            <h2>Skills Breakdown Chart</h2>
+            {% if extracted_info.get('technical_skills') or extracted_info.get('soft_skills') %}
+                <div class="chart-canvas-wrap">
+                    <canvas
+                        id="resumeSkillsChart"
+                        data-tech="{{ extracted_info.get('technical_skills', [])|length }}"
+                        data-soft="{{ extracted_info.get('soft_skills', [])|length }}"
+                    ></canvas>
+                </div>
+            {% else %}
+                <div class="dash-empty-state">
+                    <p>No recognized skills were extracted to plot.</p>
+                </div>
+            {% endif %}
+        </article>
+    </section>
+
+    <!-- Projects, Certifications & Experience -->
+    <section class="dash-grid-2 dash-section">
+        <article class="dash-card">
+            <h2>Projects &amp; Certifications</h2>
+            <div style="margin-top:0.65rem;">
+                <strong>Projects</strong>
+                {% if extracted_info.get('projects') %}
+                    <ul class="report-list">
+                        {% for proj in extracted_info.get('projects', []) %}
+                            <li>{{ proj }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small">No Projects section detected.</p>
+                {% endif %}
+            </div>
+
+            <div style="margin-top:1rem;">
+                <strong>Certifications</strong>
+                {% if extracted_info.get('certifications') %}
+                    <ul class="report-list">
+                        {% for cert in extracted_info.get('certifications', []) %}
+                            <li>{{ cert }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small">No Certifications section detected.</p>
+                {% endif %}
+            </div>
+        </article>
+
+        <article class="dash-card">
+            <h2>Work Experience / Internships</h2>
+            {% if extracted_info.get('experience') %}
+                <ul class="report-list">
+                    {% for exp in extracted_info.get('experience', []) %}
+                        <li>{{ exp }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="dash-empty-state">
+                    <p>No Work Experience or Internships section detected.</p>
+                </div>
+            {% endif %}
+        </article>
+    </section>
+
+    <!-- Missing Sections & Suggestions -->
+    <section class="dash-grid-2 dash-section">
+        <article class="dash-card">
+            <h2>Missing Sections &amp; Identified Issues</h2>
+            {% if missing_sections %}
+                <div class="chip-list">
+                    {% for sec in missing_sections %}
+                        <span class="chip-missing-sec">{{ sec }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if quality_report.get('issues') %}
+                <ul class="report-list" style="margin-top:0.9rem;">
+                    {% for issue in quality_report.get('issues', []) %}
+                        <li>{{ issue }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted" style="margin-top:0.75rem;">All key structural sections were detected in your resume.</p>
+            {% endif %}
+        </article>
+
+        <article class="dash-card">
+            <h2>Improvement Suggestions</h2>
+            {% if quality_report.get('suggestions') %}
+                <ul class="report-list">
+                    {% for tip in quality_report.get('suggestions', []) %}
+                        <li>{{ tip }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">Your resume covers all core structural sections clearly.</p>
+            {% endif %}
+        </article>
+    </section>
+{% endif %}
+{% endblock %}

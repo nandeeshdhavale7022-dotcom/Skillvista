@@ -1,0 +1,502 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Intelligent Data Analytics{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% block dashboard_scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="ia-header">
+    <div>
+        <span class="welcome-pill" style="background:#ede9fe;color:#6d28d9;border-color:#ddd6fe;">
+            Intelligent Data Analytics &bull; Pandas &amp; NumPy
+        </span>
+        <h1>Placement Dataset &amp; Student Skill Gap Analytics</h1>
+        <p>Analyze uploaded placement CSV datasets with configurable column mappings alongside anonymized student readiness aggregates.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('analytics.analytics_frontend') }}" class="btn btn-primary btn-sm">Open React Analytics</a>
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+    </div>
+</section>
+
+<!-- Section 1: Administrator Dataset Upload & Column Mapping -->
+<section class="dash-card">
+    <div class="dash-card-header">
+        <div>
+            <h2>Placement Dataset Management (CSV)</h2>
+            <p>
+                {% if active_dataset %}
+                    Active Dataset: <strong>{{ active_dataset.original_filename }}</strong>
+                    &bull; {{ active_dataset.row_count }} rows &times; {{ active_dataset.column_count }} columns
+                    &bull; Status: <span class="badge badge-info">{{ active_dataset.upload_status }}</span>
+                {% else %}
+                    No placement CSV dataset uploaded yet.
+                {% endif %}
+            </p>
+        </div>
+        {% if student.is_admin %}
+            <span class="badge badge-success">Administrator Access</span>
+        {% else %}
+            <span class="badge badge-warning">Student View Only</span>
+        {% endif %}
+    </div>
+
+    {% if student.is_admin %}
+        <div class="ia-admin-grid">
+            <form method="POST" action="{{ url_for('analytics.upload_dataset') }}" enctype="multipart/form-data" class="ia-subpanel">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <h3>{% if active_dataset %}Replace Active Dataset{% else %}Upload CSV Dataset{% endif %}</h3>
+                <p class="text-muted small">Accepted format: <code>.csv</code> (max 15 MB). Original files are never altered automatically.</p>
+                <div class="form-group" style="margin-top:0.65rem;">
+                    <label for="dataset_file">Select CSV File</label>
+                    <input type="file" id="dataset_file" name="dataset_file" accept=".csv" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm" style="margin-top:0.75rem;">Upload CSV Dataset</button>
+            </form>
+
+            {% if active_dataset %}
+                <form method="POST" action="{{ url_for('analytics.column_mapping') }}" class="ia-subpanel">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <h3>Configurable Column Mapping</h3>
+                    <p class="text-muted small">Map actual CSV columns without assuming schema; unmapped analyses are safely skipped.</p>
+                    <div class="ia-map-grid">
+                        {% for field_key, field_label in [
+                            ('job_role_col', 'Job Role Column'),
+                            ('required_technical_skills_col', 'Required Technical Skills'),
+                            ('preferred_skills_col', 'Preferred Skills'),
+                            ('soft_skills_col', 'Soft Skills'),
+                            ('experience_level_col', 'Experience Level'),
+                            ('job_description_col', 'Job Description')
+                        ] %}
+                            <div class="form-group">
+                                <label for="{{ field_key }}">{{ field_label }}</label>
+                                <select id="{{ field_key }}" name="{{ field_key }}">
+                                    <option value="">-- Not Present / Skip --</option>
+                                    {% for col in columns %}
+                                        <option value="{{ col }}" {% if mapping.get(field_key) == col %}selected{% endif %}>{{ col }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="ia-map-actions">
+                        <button type="submit" class="btn btn-primary btn-sm">Save Column Mapping</button>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if active_dataset %}
+            <div class="ia-clean-bar">
+                <div>
+                    <strong>Safe Dataset Cleaning Copy:</strong>
+                    {% if active_dataset.cleaned_file_path %}
+                        Cleaned copy generated on server (original dataset untouched).
+                    {% else %}
+                        Generate a separate cleaned CSV copy (trimmed whitespace &amp; deduplicated rows) without modifying the original upload.
+                    {% endif %}
+                </div>
+                <div class="ia-download-actions">
+                    <form method="POST" action="{{ url_for('analytics.clean_dataset') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline btn-sm">Create Separate Cleaned Copy</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('analytics.recompute_dataset') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline btn-sm">Recompute Analytics</button>
+                    </form>
+                    <a href="{{ url_for('analytics.download_dataset', kind='original') }}" class="btn btn-outline btn-sm">Download Original</a>
+                    {% if active_dataset.cleaned_file_path %}
+                        <a href="{{ url_for('analytics.download_dataset', kind='cleaned') }}" class="btn btn-primary btn-sm">Download Cleaned</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="ia-notice">
+            Dataset upload, replacement, and column mapping are restricted to authorized administrators. You can explore all approved dataset analytics and aggregate skill-gap insights below.
+        </div>
+    {% endif %}
+</section>
+
+<!-- Section 2: Dataset Overview & Preview -->
+{% if active_dataset and overview %}
+    <section class="ia-stats-grid dash-section">
+        <article class="ia-stat-card">
+            <span>Total Records</span>
+            <strong>{{ overview.total_records }}</strong>
+        </article>
+        <article class="ia-stat-card">
+            <span>Total Columns</span>
+            <strong>{{ overview.total_columns }}</strong>
+        </article>
+        <article class="ia-stat-card">
+            <span>Unique Job Roles</span>
+            <strong>{{ overview.unique_job_roles }}</strong>
+        </article>
+        <article class="ia-stat-card">
+            <span>Unique Technical Skills</span>
+            <strong>{{ overview.unique_technical_skills }}</strong>
+        </article>
+        <article class="ia-stat-card">
+            <span>Unique Soft Skills</span>
+            <strong>{{ overview.unique_soft_skills }}</strong>
+        </article>
+        {% if essential_skills_pca and essential_skills_pca.available %}
+            <article class="ia-stat-card">
+                <span>Unique Essential Skills (O*NET)</span>
+                <strong>{{ essential_skills_pca.skill_count }}</strong>
+            </article>
+        {% endif %}
+        <article class="ia-stat-card">
+            <span>Missing Values</span>
+            <strong>{{ overview.total_missing_values }}</strong>
+        </article>
+        <article class="ia-stat-card">
+            <span>Duplicate Records</span>
+            <strong>{{ overview.duplicate_rows_count }}</strong>
+        </article>
+    </section>
+
+    {% if essential_skills_pca and essential_skills_pca.available %}
+        <section class="dash-card dash-section">
+            <div class="dash-card-header">
+                <div>
+                    <h2>Unique Skills from the Essential Skills Dataset</h2>
+                    <p>
+                        Supplementary O*NET skills, separate from the active placement CSV's
+                        soft-skills mapping.
+                    </p>
+                </div>
+            </div>
+            <div class="ia-chip-cloud" aria-label="Unique essential skills">
+                {% for skill in essential_skills_pca.unique_skills %}
+                    <span class="ia-chip ia-chip-alt">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </section>
+    {% elif essential_skills_error %}
+        <div class="ia-skipped-box dash-section" role="status">
+            {{ essential_skills_error }}
+        </div>
+    {% endif %}
+
+    {% if overview.skipped_reasons %}
+        <div class="ia-skipped-box dash-section">
+            <strong>Skipped Analyses (Unmapped Columns):</strong>
+            <ul>
+                {% for reason in overview.skipped_reasons %}
+                    <li>{{ reason }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <!-- Dataset Preview with Pagination -->
+    <section class="dash-card dash-section" id="datasetPreviewSection" data-preview-url="{{ url_for('analytics.dataset_preview') }}">
+        <div class="dash-card-header">
+            <div>
+                <h2>Dataset Preview ({{ active_dataset.original_filename }})</h2>
+                <p>Columns: {{ columns|join(', ') }}</p>
+            </div>
+            <div class="ia-pagination">
+                <button type="button" class="btn btn-outline btn-sm" id="prevPreviewBtn" {% if preview.page <= 1 %}disabled{% endif %}>Previous</button>
+                <span id="previewPageLabel" class="small text-muted">Page {{ preview.page }} of {{ preview.total_pages }}</span>
+                <button type="button" class="btn btn-outline btn-sm" id="nextPreviewBtn" {% if preview.page >= preview.total_pages %}disabled{% endif %}>Next</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table" id="datasetPreviewTable">
+                <thead>
+                    <tr>
+                        {% for col in preview.columns %}
+                            <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in preview.rows %}
+                        <tr>
+                            {% for col in preview.columns %}
+                                <td>{{ row.get(col, '') }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Section 3: Placement Dataset Charts (1, 2, 3, 4, 7) -->
+    <section class="dash-section" id="iaChartsRoot"
+        data-skill-url="{{ url_for('analytics.skill_frequency') }}"
+        data-role-url="{{ url_for('analytics.job_role_analysis') }}"
+        data-quality-url="{{ url_for('analytics.data_quality') }}"
+        data-student-url="{{ url_for('analytics.student_skill_gaps') }}"
+    >
+        <div class="dash-section-head">
+            <div>
+                <h2>Placement Dataset Charts</h2>
+                <p>Computed directly from the uploaded CSV using normalized skill names</p>
+            </div>
+            {% if role_analytics and role_analytics.role_counts %}
+                <div class="ia-role-filter">
+                    <label for="roleFilterSelect">Filter by Job Role:</label>
+                    <select id="roleFilterSelect">
+                        {% for r in role_analytics.role_counts %}
+                            <option value="{{ r.role }}">{{ r.role }} ({{ r.count }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="dash-grid-2">
+            <article class="dash-card chart-card">
+                <h3>1. Top 10 Required Technical Skills</h3>
+                <div class="chart-canvas-wrap" data-ia-wrap="top_tech" hidden>
+                    <canvas id="chartTopTechSkills"></canvas>
+                </div>
+                <div class="dash-empty-state" data-ia-empty="top_tech" hidden>
+                    <p>Technical skills column not mapped or no skills found.</p>
+                </div>
+            </article>
+
+            <article class="dash-card chart-card">
+                <h3>2. Top 10 Soft Skills</h3>
+                <div class="chart-canvas-wrap" data-ia-wrap="top_soft" hidden>
+                    <canvas id="chartTopSoftSkills"></canvas>
+                </div>
+                <div class="dash-empty-state" data-ia-empty="top_soft" hidden>
+                    <p>Soft skills column not mapped or no soft skills found.</p>
+                </div>
+            </article>
+
+            <article class="dash-card chart-card">
+                <h3>3. Job Role Distribution</h3>
+                <div class="chart-canvas-wrap" data-ia-wrap="role_dist" hidden>
+                    <canvas id="chartJobRoleDist"></canvas>
+                </div>
+                <div class="dash-empty-state" data-ia-empty="role_dist" hidden>
+                    <p>Job role column not mapped.</p>
+                </div>
+            </article>
+
+            <article class="dash-card chart-card">
+                <h3>4. Skills Required by Selected Job Role</h3>
+                <div class="chart-canvas-wrap" data-ia-wrap="role_skills" hidden>
+                    <canvas id="chartRoleSkills"></canvas>
+                </div>
+                <div class="dash-empty-state" data-ia-empty="role_skills" hidden>
+                    <p>Map both job role and technical skills columns to view role-specific skills.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Section 4: Shared Skills, Role Comparison & Experience -->
+    <section class="dash-grid-2 dash-section">
+        <article class="dash-card">
+            <h2>Skills Shared Across Multiple Roles</h2>
+            {% if skill_analytics and skill_analytics.shared_skills %}
+                <div class="ia-chip-cloud">
+                    {% for item in skill_analytics.shared_skills %}
+                        <span class="ia-chip">{{ item.name }} ({{ item.role_count }} roles)</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted small">No shared multi-role skills computed yet.</p>
+            {% endif %}
+
+            {% if skill_analytics and skill_analytics.role_specific_skills %}
+                <h3 style="margin-top:1.15rem;font-size:1rem;">Role-Specific Skills</h3>
+                <ul class="ia-compact-list">
+                    {% for r_name, sk_list in skill_analytics.role_specific_skills.items() %}
+                        <li><strong>{{ r_name }}:</strong> {{ sk_list|join(', ') }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </article>
+
+        <article class="dash-card">
+            <h2>Job Role Skill Comparison</h2>
+            {% if role_analytics and role_analytics.role_comparison %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Job Role</th>
+                                <th>Required Tech</th>
+                                <th>Preferred</th>
+                                <th>Soft Skills</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rc in role_analytics.role_comparison %}
+                                <tr>
+                                    <td><strong>{{ rc.role }}</strong></td>
+                                    <td>{{ rc.required_tech_count }}</td>
+                                    <td>{{ rc.preferred_count }}</td>
+                                    <td>{{ rc.soft_count }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small">Job role column not mapped.</p>
+            {% endif %}
+
+            {% if role_analytics and role_analytics.experience_distribution %}
+                <h3 style="margin-top:1.15rem;font-size:1rem;">Experience-Level Distribution</h3>
+                <div class="ia-chip-cloud">
+                    {% for exp in role_analytics.experience_distribution %}
+                        <span class="ia-chip ia-chip-alt">{{ exp.level }}: {{ exp.count }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </article>
+    </section>
+
+    <!-- Section 5: Data Quality Assessment & Chart 7 -->
+    <section class="dash-grid-2 dash-section">
+        <article class="dash-card chart-card">
+            <h3>7. Missing Values by Dataset Column</h3>
+            <div class="chart-canvas-wrap" data-ia-wrap="missing_cols" hidden>
+                <canvas id="chartMissingValues"></canvas>
+            </div>
+            <div class="dash-empty-state" data-ia-empty="missing_cols" hidden>
+                <p>No missing values detected across any CSV column.</p>
+            </div>
+        </article>
+
+        <article class="dash-card">
+            <h2>Data Quality Assessment</h2>
+            <p class="text-muted small">
+                Total Missing Cells: <strong>{{ data_quality.total_missing_values }}</strong>
+                &bull; Duplicate Rows: <strong>{{ data_quality.duplicate_rows_count }}</strong>
+            </p>
+
+            {% if data_quality.inconsistent_roles %}
+                <p class="small"><strong>Inconsistent Role Names:</strong> {{ data_quality.inconsistent_roles|length }} variant group(s) detected.</p>
+            {% endif %}
+            {% if data_quality.inconsistent_skills %}
+                <p class="small"><strong>Inconsistent Skill Variants:</strong> {{ data_quality.inconsistent_skills|length }} canonical skill group(s) normalized.</p>
+            {% endif %}
+
+            <h3 style="margin-top:0.85rem;font-size:0.98rem;">Cleaning Suggestions</h3>
+            <ul class="ia-compact-list">
+                {% for tip in data_quality.suggestions %}
+                    <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+        </article>
+    </section>
+{% else %}
+    <section class="dash-card dash-section">
+        <div class="dash-empty-state">
+            <p><strong>No placement CSV dataset is currently loaded.</strong></p>
+            <p>An administrator can upload a CSV dataset above and configure column mappings to unlock dataset overview, skill frequencies, role analytics, and data quality reports.</p>
+        </div>
+    </section>
+    <div id="iaChartsRoot"
+        data-skill-url="{{ url_for('analytics.skill_frequency') }}"
+        data-role-url="{{ url_for('analytics.job_role_analysis') }}"
+        data-quality-url="{{ url_for('analytics.data_quality') }}"
+        data-student-url="{{ url_for('analytics.student_skill_gaps') }}"
+        hidden
+    ></div>
+{% endif %}
+
+<!-- Section 6: Student Skill Gap Analytics (Clearly Separated Aggregate View) -->
+<section class="dash-section">
+    <div class="dash-section-head">
+        <div>
+            <h2>Student Skill Gap Analytics (Aggregate &amp; Anonymized)</h2>
+            <p>Aggregated exclusively from completed SkillVista student analyses &mdash; separate from the uploaded placement CSV dataset and containing no personal resume content.</p>
+        </div>
+    </div>
+
+    {% if student_analytics.has_data %}
+        <div class="ia-stats-grid" style="margin-bottom:1.25rem;">
+            <article class="ia-stat-card">
+                <span>Total Student Analyses</span>
+                <strong>{{ student_analytics.total_analyses }}</strong>
+            </article>
+            <article class="ia-stat-card">
+                <span>Average Indicative Readiness</span>
+                <strong>{{ student_analytics.average_readiness_score if student_analytics.average_readiness_score is not none else 'N/A' }}%</strong>
+            </article>
+            <article class="ia-stat-card">
+                <span>Roles Evaluated</span>
+                <strong>{{ student_analytics.roles_selected|length }}</strong>
+            </article>
+        </div>
+
+        <div class="dash-grid-2">
+            <article class="dash-card chart-card">
+                <h3>5. Most Commonly Missing Student Skills</h3>
+                <div class="chart-canvas-wrap" data-ia-wrap="student_missing" hidden>
+                    <canvas id="chartStudentMissing"></canvas>
+                </div>
+                <div class="dash-empty-state" data-ia-empty="student_missing" hidden>
+                    <p>No missing student skills recorded yet.</p>
+                </div>
+            </article>
+
+            <article class="dash-card chart-card">
+                <h3>6. Student Skill Match Distribution</h3>
+                <div class="chart-canvas-wrap" data-ia-wrap="student_breakdown" hidden>
+                    <canvas id="chartStudentBreakdown"></canvas>
+                </div>
+                <div class="dash-empty-state" data-ia-empty="student_breakdown" hidden>
+                    <p>No student skill-match breakdown available yet.</p>
+                </div>
+            </article>
+        </div>
+
+        {% if student_analytics.roles_selected %}
+            <div class="dash-card dash-section">
+                <h3>Skill Gaps Across Selected Job Roles</h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Job Role Selected</th>
+                                <th>Analyses Count</th>
+                                <th>Avg Readiness Score</th>
+                                <th>Avg Skill Gap %</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rs in student_analytics.roles_selected %}
+                                <tr>
+                                    <td><strong>{{ rs.role }}</strong></td>
+                                    <td>{{ rs.analyses_count }}</td>
+                                    <td>{{ rs.avg_readiness ~ '%' if rs.avg_readiness is not none else 'N/A' }}</td>
+                                    <td>{{ rs.avg_gap ~ '%' if rs.avg_gap is not none else 'N/A' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="dash-card">
+            <div class="dash-empty-state">
+                <p><strong>No student skill-gap analysis records exist yet.</strong></p>
+                <p>Once students run Skill Gap Analysis against their resumes, aggregate missing skills, readiness averages, and role comparisons will appear here automatically.</p>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

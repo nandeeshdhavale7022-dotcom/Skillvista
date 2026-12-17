@@ -1,0 +1,61 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Skill Gap History{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skill_gap.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="sg-header">
+    <div>
+        <h1>Skill Gap Analysis History</h1>
+        <p>All past skill gap evaluations saved under your SkillVista student account.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('analyzer.skill_gap') }}" class="btn btn-primary btn-sm">Run New Analysis</a>
+    </div>
+</section>
+
+<section class="dash-card">
+    {% if analyses %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Target Job Role</th>
+                        <th>Resume Used</th>
+                        <th>Readiness Score</th>
+                        <th>Skill Gap %</th>
+                        <th>Matched / Partial / Missing</th>
+                        <th>Date (UTC)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in analyses %}
+                        <tr>
+                            <td><strong>{{ item.job_role_title }}</strong></td>
+                            <td>{{ item.resume.original_filename if item.resume else '—' }}</td>
+                            <td>{{ item.readiness_score ~ '%' if item.readiness_score is not none else 'N/A' }}</td>
+                            <td>{{ item.skill_gap_percentage ~ '%' if item.skill_gap_percentage is not none else '0.0%' }}</td>
+                            <td>{{ item.matched_count }} / {{ item.partial_count }} / {{ item.missing_count }}</td>
+                            <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <a href="{{ url_for('analyzer.skill_gap_results', analysis_id=item.id) }}" class="btn btn-outline btn-sm">View Report</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="dash-empty-state">
+            <p><strong>No skill gap analyses recorded yet.</strong></p>
+            <p>Run your first role comparison to view readiness and gap reports here.</p>
+            <a href="{{ url_for('analyzer.skill_gap') }}" class="btn btn-primary btn-sm">Start Skill Gap Analysis</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

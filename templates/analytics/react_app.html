@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>SkillVista Analytics</title>
+    {% for stylesheet_url in stylesheet_urls %}
+        <link rel="stylesheet" href="{{ stylesheet_url }}">
+    {% endfor %}
+</head>
+<body>
+    <div id="root"></div>
+    {% if vite_dev_server %}
+        <script type="module" src="{{ vite_dev_server }}/@vite/client"></script>
+        <script type="module" src="{{ vite_dev_server }}/src/main.tsx"></script>
+    {% else %}
+        <script type="module" src="{{ bundle_url }}"></script>
+    {% endif %}
+</body>
+</html>

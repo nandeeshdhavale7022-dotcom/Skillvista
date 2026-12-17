@@ -1,0 +1,93 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Learning Roadmap{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Learning Roadmap</h1>
+        <p class="text-muted">Structured milestones to close identified skill gaps for your target placement roles.</p>
+    </div>
+    <form method="POST" action="{{ url_for('recommendations.generate_learning_roadmap') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary">Refresh Roadmap</button>
+    </form>
+</section>
+
+<section class="card section">
+    <h2>Roadmap Milestones ({{ roadmap_items|length }})</h2>
+    {% if roadmap_items %}
+        {% set completed_count = roadmap_items | selectattr('completion_status', 'equalto', 'completed') | list | length %}
+        {% set in_progress_count = roadmap_items | selectattr('completion_status', 'equalto', 'in_progress') | list | length %}
+        {% set progress = ((completed_count * 100) // roadmap_items|length) if roadmap_items|length else 0 %}
+        <div class="grid grid-3" style="margin-bottom: 1.25rem;">
+            <div class="card"><strong>{{ progress }}%</strong><p class="text-muted">Completed</p></div>
+            <div class="card"><strong>{{ in_progress_count }}</strong><p class="text-muted">In progress</p></div>
+            <div class="card"><strong>{{ roadmap_items|length - completed_count - in_progress_count }}</strong><p class="text-muted">Not started</p></div>
+        </div>
+        <div style="height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 1.25rem;">
+            <div style="width: {{ progress }}%; height: 100%; background: linear-gradient(90deg, #4f46e5, #7c3aed);"></div>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Phase</th>
+                        <th>Skill</th>
+                        <th>Milestone</th>
+                        <th>Type</th>
+                        <th>Estimated</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in roadmap_items %}
+                        <tr>
+                            <td>Phase {{ item.phase_order }}</td>
+                            <td>{{ item.skill_name }}</td>
+                            <td>
+                                <strong>{{ item.milestone_title }}</strong>
+                                {% if item.description %}
+                                    <p class="text-muted" style="margin: 0.35rem 0 0;">{{ item.description }}</p>
+                                {% endif %}
+                                {% if item.resource_url %}
+                                    <a href="{{ item.resource_url }}" target="_blank" rel="noopener noreferrer" class="text-link">Open resource</a>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.resource_type or 'Practice' }}</td>
+                            <td>{% if item.estimated_hours %}{{ item.estimated_hours|int }} hours{% else %}-{% endif %}</td>
+                            <td>
+                                {% if item.completion_status == 'completed' %}
+                                    <span class="badge badge-success">Completed</span>
+                                {% elif item.completion_status == 'in_progress' %}
+                                    <span class="badge badge-warning">In progress</span>
+                                {% else %}
+                                    <span class="badge badge-info">Not started</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('recommendations.update_learning_roadmap_status', item_id=item.id) }}" style="display:flex; gap:.45rem; align-items:center;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <select name="status" aria-label="Milestone status" style="min-width: 110px;">
+                                        <option value="not_started" {% if item.completion_status == 'not_started' %}selected{% endif %}>Not started</option>
+                                        <option value="in_progress" {% if item.completion_status == 'in_progress' %}selected{% endif %}>In progress</option>
+                                        <option value="completed" {% if item.completion_status == 'completed' %}selected{% endif %}>Completed</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="dash-empty-state">
+            <p><strong>No learning roadmap milestones generated yet.</strong></p>
+            <p>{{ service_status.message }}</p>
+            <a href="{{ url_for('analyzer.skill_gap') }}" class="btn btn-primary btn-sm">Run Skill Gap Analysis</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

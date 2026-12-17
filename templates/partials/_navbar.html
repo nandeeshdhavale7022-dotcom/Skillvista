@@ -1,0 +1,50 @@
+<header class="navbar {% if request.endpoint in ('main.home', 'main.contact') %}navbar-landing{% endif %}">
+    <div class="container navbar-inner">
+        <a href="{{ url_for('main.home') }}" class="brand">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="SkillVista Logo" class="brand-logo">
+            <span class="brand-text">{{ app_short_name }}</span>
+        </a>
+
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+            {% if current_student and request.endpoint not in ('main.home', 'main.contact') %}
+                <a href="{{ url_for('main.home') }}" class="nav-link">Home</a>
+                <a href="{{ url_for('dashboard.index') }}" class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">Dashboard</a>
+                <a href="{{ url_for('analyzer.resume_analyzer') }}" class="nav-link {% if request.endpoint == 'analyzer.resume_analyzer' %}active{% endif %}">Resume Analyzer</a>
+                <a href="{{ url_for('analyzer.skill_gap') }}" class="nav-link {% if request.endpoint == 'analyzer.skill_gap' %}active{% endif %}">Skill Gap</a>
+                <a href="{{ url_for('recommendations.career_recommendations') }}" class="nav-link {% if request.endpoint == 'recommendations.career_recommendations' %}active{% endif %}">Recommendations</a>
+                <a href="{{ url_for('recommendations.learning_roadmap') }}" class="nav-link {% if request.endpoint == 'recommendations.learning_roadmap' %}active{% endif %}">Roadmap</a>
+                <a href="{{ url_for('analytics.intelligent_analytics') }}" class="nav-link {% if request.endpoint == 'analytics.intelligent_analytics' %}active{% endif %}">Analytics</a>
+                <a href="{{ url_for('profile.view_profile') }}" class="nav-link {% if request.endpoint == 'profile.view_profile' %}active{% endif %}">Profile</a>
+                <a href="{{ url_for('profile.settings') }}" class="nav-link {% if request.endpoint == 'profile.settings' %}active{% endif %}">Settings</a>
+                <form action="{{ url_for('auth.logout') }}" method="POST" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('main.home') }}#hero" class="nav-link {% if request.endpoint == 'main.home' %}active{% endif %}">Home</a>
+                <a href="{{ url_for('main.home') }}#features" class="nav-link">Features</a>
+                <a href="{{ url_for('main.home') }}#how-it-works" class="nav-link">How It Works</a>
+                <a href="{{ url_for('main.home') }}#about" class="nav-link">About Us</a>
+                <a href="{{ url_for('main.home') }}#contact" class="nav-link">Contact</a>
+                <div class="nav-actions">
+                    {% if current_student %}
+                        <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary btn-sm">Dashboard</a>
+                        <form action="{{ url_for('auth.logout') }}" method="POST" class="inline-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="nav-link nav-login-link {% if request.endpoint == 'auth.login' %}active{% endif %}">Login</a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </nav>
+    </div>
+</header>

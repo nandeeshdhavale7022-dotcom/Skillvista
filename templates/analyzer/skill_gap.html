@@ -1,0 +1,147 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Skill Gap Analysis{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skill_gap.css') }}">
+{% endblock %}
+
+{% block dashboard_scripts %}
+<script src="{{ url_for('static', filename='js/skill_gap.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="sg-header">
+    <div>
+        <h1>AI-Powered Skill Gap Analysis</h1>
+        <p>Compare your extracted resume skills against target job roles using normalization, alias mapping, and Scikit-learn similarity.</p>
+        {% if matched_role %}
+            <p class="small" style="color:#4f46e5;font-weight:600;">Selected Target Role: {{ matched_role }}</p>
+        {% elif unmatched_target_role %}
+            <p class="small" style="color:#b45309;font-weight:600;">Saved Target Role &ldquo;{{ unmatched_target_role }}&rdquo; is not in the configured catalog below. Please select a supported role card.</p>
+        {% endif %}
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('analyzer.skill_gap_history') }}" class="btn btn-outline btn-sm">Analysis History</a>
+        <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-outline btn-sm">Upload Resume</a>
+    </div>
+</section>
+
+<div class="sg-notice-banner">
+    <strong>About these roles:</strong> Dataset-derived requirements come from synthetic sample qualification records and are not live vacancies. Other sample role defaults can be edited in <code>dataset/sample_job_roles.json</code>.
+</div>
+
+<section class="dash-card">
+    <div class="dash-card-header">
+        <div>
+            <h2>1. Select Target Job Role &amp; Analyzed Resume</h2>
+            <p>{{ ml_status.message }}</p>
+        </div>
+        <span class="badge badge-success">{{ ml_status.target_stage }} Active</span>
+    </div>
+
+    {% if parsed_resumes %}
+        <form method="POST" action="{{ url_for('analyzer.analyze_skills') }}" id="skillGapForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="sg-roles-grid">
+                {% for summary in role_summaries %}
+                    {% set role = summary.role %}
+                    {% set is_selected = (matched_role and matched_role == role.title) or (not matched_role and loop.first) %}
+                    <label class="sg-role-option {% if is_selected %}selected{% endif %}">
+                        <input
+                            type="radio"
+                            name="job_role_id"
+                            value="{{ role.id }}"
+                            {% if is_selected %}checked{% endif %}
+                        >
+                        <div class="sg-role-meta">
+                            <span class="role-pill">{{ role.category or 'Role' }}</span>
+                            <span class="text-muted small">{{ role.experience_level or 'Entry-Level' }}</span>
+                        </div>
+                        <h3>{{ role.title }}</h3>
+                        <p>{{ role.description or 'Target job role for skill gap evaluation.' }}</p>
+                        <div class="sg-req-preview">
+                            {% for sk in summary.required_technical[:4] %}
+                                <span class="sg-req-chip">{{ sk }}</span>
+                            {% endfor %}
+                            {% if summary.total_required == 0 %}
+                                <span class="sg-req-chip">No requirements configured</span>
+                            {% endif %}
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+
+            <div class="sg-controls-bar">
+                <div class="sg-select-group">
+                    <label for="resume_id">2. Select Analyzed Resume</label>
+                    <select id="resume_id" name="resume_id" required>
+                        {% for res in parsed_resumes %}
+                            <option value="{{ res.id }}">
+                                {{ res.original_filename }} ({{ res.file_type.upper() }}, Uploaded {{ res.uploaded_at.strftime('%Y-%m-%d %H:%M') }} UTC)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="sg-btn-analyze" id="analyzeSkillsBtn">Analyze Skills</button>
+            </div>
+
+            <div id="sgProgressNote" class="sg-progress-note" role="status" aria-live="polite" hidden></div>
+        </form>
+    {% else %}
+        <div class="dash-empty-state">
+            <p><strong>No readable analyzed resume found.</strong></p>
+            <p>Upload a text-based PDF or DOCX resume in the Resume Analyzer first so SkillVista can extract your skills for comparison.</p>
+            <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-primary btn-sm">Go to Resume Analyzer</a>
+        </div>
+    {% endif %}
+</section>
+
+<section class="dash-card dash-section">
+    <div class="dash-card-header">
+        <div>
+            <h2>Recent Skill Gap Reports</h2>
+            <p>Saved SQLite evaluations under your student account</p>
+        </div>
+        <a href="{{ url_for('analyzer.skill_gap_history') }}" class="card-link">View All History</a>
+    </div>
+
+    {% if recent_analyses %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Job Role</th>
+                        <th>Readiness Score</th>
+                        <th>Skill Gap %</th>
+                        <th>Matched / Partial / Missing</th>
+                        <th>Analyzed (UTC)</th>
+                        <th>Report</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_analyses %}
+                        <tr>
+                            <td><strong>{{ item.job_role_title }}</strong></td>
+                            <td>{{ item.readiness_score ~ '%' if item.readiness_score is not none else 'N/A' }}</td>
+                            <td>{{ item.skill_gap_percentage ~ '%' if item.skill_gap_percentage is not none else '0.0%' }}</td>
+                            <td>{{ item.matched_count }} / {{ item.partial_count }} / {{ item.missing_count }}</td>
+                            <td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <a href="{{ url_for('analyzer.skill_gap_results', analysis_id=item.id) }}" class="btn btn-outline btn-sm">View Report</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="dash-empty-state">
+            <p>No skill gap evaluations run yet. Select a job role and resume above and click <strong>Analyze Skills</strong>.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

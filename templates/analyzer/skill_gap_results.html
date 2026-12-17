@@ -1,0 +1,204 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Skill Gap Report{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/skill_gap.css') }}">
+{% endblock %}
+
+{% block dashboard_scripts %}
+<script src="{{ url_for('static', filename='js/skill_gap.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="sg-header">
+    <div>
+        <h1>Skill Gap Report: {{ analysis.job_role_title }}</h1>
+        <p>
+            <strong>Resume Used:</strong> {{ analysis.resume.original_filename if analysis.resume else 'Uploaded Resume' }}
+            &bull; <strong>Analyzed:</strong> {{ analysis.created_at.strftime('%Y-%m-%d %H:%M') }} UTC
+        </p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('analyzer.skill_gap') }}" class="btn btn-primary btn-sm">Run New Analysis</a>
+        <a href="{{ url_for('recommendations.career_recommendations') }}" class="btn btn-outline btn-sm">Career Recommendations</a>
+        <a href="{{ url_for('recommendations.learning_roadmap') }}" class="btn btn-outline btn-sm">Learning Roadmap</a>
+        <a href="{{ url_for('analyzer.skill_gap_history') }}" class="btn btn-outline btn-sm">History</a>
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline btn-sm">Dashboard</a>
+    </div>
+</section>
+
+{% if analysis.status == 'no_requirements' %}
+    <section class="dash-card">
+        <h2>No Configured Role Requirements</h2>
+        <p>{{ analysis.notes }}</p>
+    </section>
+{% else %}
+    <!-- Summary Metrics -->
+    <section class="sg-metrics-grid">
+        <article class="sg-metric-card">
+            <span>Indicative Readiness Score</span>
+            <strong>{{ analysis.readiness_score if analysis.readiness_score is not none else 0 }} / 100</strong>
+        </article>
+        <article class="sg-metric-card">
+            <span>Skill Gap Percentage</span>
+            <strong>{{ analysis.skill_gap_percentage }}%</strong>
+        </article>
+        <article class="sg-metric-card">
+            <span>Matched / Partial Skills</span>
+            <strong>{{ analysis.matched_count }} / {{ analysis.partial_count }}</strong>
+        </article>
+        <article class="sg-metric-card">
+            <span>Missing Required Skills</span>
+            <strong>{{ analysis.missing_count }} of {{ analysis.total_required_count }}</strong>
+        </article>
+    </section>
+
+    <!-- Chart Visualizations & Documented Formulas -->
+    <section class="sg-charts-row">
+        <article class="dash-card">
+            <h2>Career Readiness Score</h2>
+            <div class="sg-chart-box">
+                <canvas
+                    id="sgReadinessChart"
+                    data-readiness="{{ analysis.readiness_score if analysis.readiness_score is not none else 0 }}"
+                ></canvas>
+            </div>
+            <div class="sg-formula-box">
+                <strong>Formula &amp; Disclaimer:</strong>
+                Readiness Score = ((Matched &times; 1.0) + (Partially Matched &times; 0.5)) / Total Required Skills &times; 100.
+                This is an indicative skill-match score against configurable sample role data, not a guarantee of placement or employment.
+            </div>
+        </article>
+
+        <article class="dash-card">
+            <h2>Required Skill Classification</h2>
+            <div class="sg-chart-box">
+                <canvas
+                    id="sgBreakdownChart"
+                    data-matched="{{ analysis.matched_count }}"
+                    data-partial="{{ analysis.partial_count }}"
+                    data-missing="{{ analysis.missing_count }}"
+                ></canvas>
+            </div>
+            <div class="sg-formula-box">
+                <strong>Skill Gap Formula &amp; Threshold:</strong>
+                Skill Gap % = (Missing Required Skills / Total Required Skills) &times; 100.
+                Partial matches use Scikit-learn TF-IDF cosine similarity with threshold &ge; {{ semantic_threshold }}.
+            </div>
+        </article>
+    </section>
+
+    <!-- Matched / Partially Matched / Missing Skills -->
+    <section class="sg-three-cols dash-section">
+        <article class="dash-card">
+            <h2>Matched Skills ({{ matched_skills|length }})</h2>
+            {% if matched_skills %}
+                <ul class="sg-skill-list">
+                    {% for item in matched_skills %}
+                        <li class="sg-skill-item sg-skill-matched">
+                            <strong>{{ item.required_skill }} ({{ item.skill_category }})</strong>
+                            <p>{{ item.reason }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted small">No exact or alias-matched required skills found.</p>
+            {% endif %}
+        </article>
+
+        <article class="dash-card">
+            <h2>Partially Matched ({{ partial_skills|length }})</h2>
+            {% if partial_skills %}
+                <ul class="sg-skill-list">
+                    {% for item in partial_skills %}
+                        <li class="sg-skill-item sg-skill-partial">
+                            <strong>{{ item.required_skill }} &harr; {{ item.matched_resume_skill }}</strong>
+                            <p>{{ item.reason }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted small">No partial semantic matches detected above threshold {{ semantic_threshold }}.</p>
+            {% endif %}
+        </article>
+
+        <article class="dash-card">
+            <h2>Missing Skills ({{ missing_skills|length }})</h2>
+            {% if missing_skills %}
+                <ul class="sg-skill-list">
+                    {% for item in missing_skills %}
+                        <li class="sg-skill-item sg-skill-missing">
+                            <strong>{{ item.required_skill }} ({{ item.skill_category }})</strong>
+                            <p>{{ item.reason }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted small">No missing required skills for this role.</p>
+            {% endif %}
+        </article>
+    </section>
+
+    <!-- Soft Skill Comparison & Preferred Skills -->
+    <section class="dash-grid-2 dash-section">
+        <article class="dash-card">
+            <h2>Soft Skill Comparison</h2>
+            {% if soft_comparison %}
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Required Soft Skill</th>
+                                <th>Status</th>
+                                <th>Detail</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in soft_comparison %}
+                                <tr>
+                                    <td><strong>{{ row.required_skill }}</strong></td>
+                                    <td>
+                                        <span class="badge {% if row.match_status == 'matched' %}badge-success{% elif row.match_status == 'partially_matched' %}badge-info{% else %}badge-warning{% endif %}">
+                                            {{ row.match_status.replace('_', ' ').title() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ row.reason }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small">No required soft skills configured for this role.</p>
+            {% endif %}
+        </article>
+
+        <article class="dash-card">
+            <h2>Preferred Technical Skills &amp; Suggestions</h2>
+            {% if preferred_matches %}
+                <ul class="sg-skill-list">
+                    {% for pref in preferred_matches %}
+                        <li class="sg-skill-item {% if pref.match_status == 'matched' %}sg-skill-matched{% elif pref.match_status == 'partially_matched' %}sg-skill-partial{% else %}sg-skill-missing{% endif %}">
+                            <strong>{{ pref.required_skill }} &mdash; {{ pref.match_status.replace('_', ' ').title() }}</strong>
+                            <p>{{ pref.reason }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% if suggested_skills %}
+                <div style="margin-top:1rem;">
+                    <strong>Suggested Skills to Improve</strong>
+                    <div class="sg-req-preview" style="margin-top:0.5rem;">
+                        {% for sk in suggested_skills %}
+                            <span class="sg-req-chip">{{ sk }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </article>
+    </section>
+{% endif %}
+{% endblock %}

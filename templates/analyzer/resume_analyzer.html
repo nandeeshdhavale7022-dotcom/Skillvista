@@ -1,0 +1,159 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Resume Analyzer{% endblock %}
+
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analyzer.css') }}">
+{% endblock %}
+
+{% block dashboard_scripts %}
+<script src="{{ url_for('static', filename='js/analyzer.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="analyzer-header">
+    <div>
+        <h1>AI Resume Analyzer</h1>
+        <p>Upload your PDF or DOCX resume to extract structured profile details, skills, and an indicative quality report.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('resume_builder.index') }}" class="btn btn-outline btn-sm">
+            Build a resume
+        </a>
+        <a href="{{ url_for('analyzer.resume_history') }}" class="btn btn-outline btn-sm">
+            Resume History ({{ total_resumes }})
+        </a>
+        {% if latest_parsed %}
+            <a href="{{ url_for('analyzer.resume_results', resume_id=latest_parsed.id) }}" class="btn btn-primary btn-sm">
+                Latest Report
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="dash-grid-2">
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <div>
+                <h2>Upload &amp; Analyze Resume</h2>
+                <p>Accepted formats: PDF and DOCX &bull; Maximum size: 5 MB</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('analyzer.upload_resume') }}" enctype="multipart/form-data" id="resumeUploadForm" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drag and drop resume file or click to browse">
+                <div class="drop-zone-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </div>
+                <h3>Drag &amp; Drop Your Resume Here</h3>
+                <p>PDF or DOCX documents up to 5 MB</p>
+                <button type="button" class="btn btn-outline btn-sm" id="browseFileBtn">Browse File</button>
+                <input
+                    type="file"
+                    id="resume_file"
+                    name="resume_file"
+                    accept=".pdf,.docx"
+                    class="file-input-hidden"
+                >
+            </div>
+
+            <div class="selected-file-bar" id="selectedFileBar" hidden>
+                <strong id="selectedFileName"></strong>
+                <span id="selectedFileSize" class="text-muted"></span>
+            </div>
+
+            <div class="upload-status-bar" id="uploadStatusBar" role="status" aria-live="polite" hidden></div>
+
+            <button type="submit" class="btn-analyze" id="analyzeSubmitBtn">Analyze Resume</button>
+        </form>
+    </div>
+
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <div>
+                <h2>What the Analyzer Checks</h2>
+                <p>{{ parser_status.message }}</p>
+            </div>
+            <span class="badge badge-success">{{ parser_status.target_stage }} Active</span>
+        </div>
+
+        <ul class="report-list">
+            <li><strong>Information Extraction:</strong> Full name, email, phone number, education, projects, certifications, and work experience/internships.</li>
+            <li><strong>Skill Detection:</strong> Categorizes extracted technical skills and soft skills cleanly into SQLite.</li>
+            <li><strong>Quality Assessment:</strong> Computes an indicative 0–100 structural score and flags missing sections and brief content.</li>
+            <li><strong>Scanned PDF Guard:</strong> If a PDF has no readable text layer, SkillVista clearly reports extraction failure instead of inventing results.</li>
+        </ul>
+
+        <div class="disclaimer-note">
+            Files are validated by both extension and actual file signature, stored safely with randomized filenames, and restricted strictly to your student account.
+        </div>
+    </div>
+</section>
+
+<section class="dash-card dash-section">
+    <div class="dash-card-header">
+        <div>
+            <h2>Recent Resume Uploads</h2>
+            <p>Quick access to your latest analyzed or uploaded files</p>
+        </div>
+        <a href="{{ url_for('analyzer.resume_history') }}" class="card-link">View Full History</a>
+    </div>
+
+    {% if resumes %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Filename</th>
+                        <th>Format</th>
+                        <th>Status</th>
+                        <th>Quality Score</th>
+                        <th>Uploaded (UTC)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resume in resumes %}
+                        <tr>
+                            <td>{{ resume.original_filename }}</td>
+                            <td>{{ resume.file_type.upper() }}</td>
+                            <td>
+                                <span class="badge {% if resume.parse_status == 'parsed' %}badge-success{% elif resume.parse_status == 'unreadable' %}badge-warning{% else %}badge-info{% endif %}">
+                                    {{ resume.parse_status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if resume.quality_score is not none %}
+                                    <strong>{{ resume.quality_score }}/100</strong>
+                                {% else %}
+                                    &mdash;
+                                {% endif %}
+                            </td>
+                            <td>{{ resume.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="table-actions">
+                                <a href="{{ url_for('analyzer.resume_results', resume_id=resume.id) }}" class="btn btn-outline btn-sm">View Report</a>
+                                <form method="POST" action="{{ url_for('analyzer.delete_resume', resume_id=resume.id) }}" class="inline-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="next_page" value="analyzer">
+                                    <button type="submit" class="btn-danger-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="dash-empty-state">
+            <p>No resumes uploaded yet. Upload your first PDF or DOCX resume above to view your analysis report.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

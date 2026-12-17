@@ -1,0 +1,54 @@
+{% extends 'layouts/dashboard_base.html' %}
+
+{% block title %}Career Recommendations{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Career Recommendations</h1>
+        <p class="text-muted">Personalized job role matches ranked by skill alignment and placement readiness.</p>
+    </div>
+    <form method="POST" action="{{ url_for('recommendations.generate_career_recommendations') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary">Refresh Recommendations</button>
+    </form>
+</section>
+
+<section class="dash-card section">
+    <div class="dash-card-header">
+        <div>
+            <h2>Recommended Roles ({{ recommendations|length }})</h2>
+            <p>Ranked against your latest parsed resume skills and target placement role</p>
+        </div>
+    </div>
+    {% if recommendations %}
+        <div class="grid grid-2">
+            {% for rec in recommendations %}
+                <article class="dash-card">
+                    <div class="role-card-top" style="margin-bottom:0.5rem;">
+                        {% if rec.priority_rank %}
+                            <span class="role-pill">Rank #{{ rec.priority_rank }}</span>
+                        {% endif %}
+                        {% if rec.match_score is not none %}
+                            <span class="badge badge-info">{{ rec.match_score|round(1) }}% Match</span>
+                        {% endif %}
+                    </div>
+                    <h3 style="margin:0 0 0.4rem;">{{ rec.recommended_role_title }}</h3>
+                    {% if rec.rationale %}
+                        <p class="text-muted" style="margin:0 0 0.9rem;">{{ rec.rationale }}</p>
+                    {% endif %}
+                    <div>
+                        <a href="{{ url_for('analyzer.skill_gap', role=rec.recommended_role_title) }}" class="btn btn-outline btn-sm">Run Skill Gap Analysis</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="dash-empty-state">
+            <p><strong>No career recommendations generated yet.</strong></p>
+            <p>{{ service_status.message }}</p>
+            <a href="{{ url_for('analyzer.resume_analyzer') }}" class="btn btn-primary btn-sm">Upload Resume to Begin</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
