@@ -45,3 +45,6 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+!dataset/sample_job_roles.json
+!dataset/skill_aliases.json

@@ -17,16 +17,31 @@ if not job_dataset_path.is_absolute():
     job_dataset_path = BASE_DIR / job_dataset_path
 
 
+def _database_uri_from_env() -> str:
+    """Use a managed PostgreSQL URL in deployments and SQLite for local development."""
+    database_url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    if database_url:
+        if database_url.startswith("postgres://"):
+            return "postgresql+psycopg://" + database_url[len("postgres://") :]
+        if database_url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + database_url[len("postgresql://") :]
+        return database_url
+
+    if os.environ.get("VERCEL") == "1":
+        raise RuntimeError(
+            "Set DATABASE_URL or POSTGRES_URL to a managed PostgreSQL database on Vercel."
+        )
+
+    return f"sqlite:///{(BASE_DIR / 'placement_analyzer.db').as_posix()}"
+
+
 class Config:
     """Base application configuration."""
 
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-change-this-secret-key-in-production")
 
     # Database configuration (SQLite initially)
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL",
-        f"sqlite:///{(BASE_DIR / 'placement_analyzer.db').as_posix()}",
-    )
+    SQLALCHEMY_DATABASE_URI = _database_uri_from_env()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Upload configuration

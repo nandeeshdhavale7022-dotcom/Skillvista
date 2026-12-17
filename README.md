@@ -11,6 +11,7 @@ A full-stack Python Flask web application designed to analyze student resumes, e
 - **Frontend:** Flask templates for existing pages; React, TypeScript, Vite for the standalone analytics dashboard
 - **Backend:** Python, Flask, Flask-SQLAlchemy, Flask Blueprints, Werkzeug Security
 - **Database:** SQLite (initial stage)
+- **Production Database:** PostgreSQL via `DATABASE_URL` or `POSTGRES_URL`
 - **ML & Data Analytics (Active in Stage 6):** Scikit-learn, Pandas, NumPy
 - **Resume Processing (Active in Stage 5):** PyPDF2, python-docx
 - **Resume PDF Generation:** ReportLab
@@ -89,6 +90,17 @@ AI IDA/
 ```
 
 ---
+
+## Deploying the Flask app to Vercel
+
+The Flask app needs a persistent PostgreSQL database on Vercel; its local SQLite file is not writable or durable in serverless functions.
+
+1. Select the repository root containing `app.py` as the Vercel project root.
+2. Create or connect a managed PostgreSQL database, such as Vercel Postgres or Neon.
+3. Add its connection string to the Vercel project as `POSTGRES_URL` or `DATABASE_URL` for the environments you deploy.
+4. Redeploy the project.
+
+The app accepts standard `postgres://` and `postgresql://` connection strings and uses the Psycopg 3 driver. Resume file uploads currently use local storage, so configure persistent object storage before relying on uploaded files in production.
 
 ## Setup & Run (Windows PowerShell)
 

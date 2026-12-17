@@ -1,0 +1,161 @@
+{
+  "_notice": "Configurable sample role requirements for SkillVista Stage 6. These are sample academic defaults, not verified requirements from a real employer.",
+  "roles": [
+    {
+      "title": "Software Developer",
+      "category": "Engineering",
+      "experience_level": "Entry-Level / Fresher",
+      "description": "Designs, develops, tests, and maintains reliable software applications and backend services.",
+      "required_technical_skills": [
+        "Python",
+        "Java",
+        "Data Structures",
+        "Algorithms",
+        "Object-Oriented Programming",
+        "SQL",
+        "Git"
+      ],
+      "preferred_technical_skills": [
+        "Docker",
+        "REST API",
+        "Linux",
+        "Pytest"
+      ],
+      "required_soft_skills": [
+        "Problem Solving",
+        "Communication",
+        "Teamwork"
+      ]
+    },
+    {
+      "title": "Data Analyst",
+      "category": "Analytics",
+      "experience_level": "Entry-Level / Fresher",
+      "description": "Cleans, queries, models, and visualizes structured datasets to support business decisions.",
+      "required_technical_skills": [
+        "SQL",
+        "Python",
+        "Pandas",
+        "NumPy",
+        "Excel",
+        "Data Analysis",
+        "Statistics"
+      ],
+      "preferred_technical_skills": [
+        "Power BI",
+        "Tableau",
+        "Matplotlib",
+        "MySQL"
+      ],
+      "required_soft_skills": [
+        "Analytical Thinking",
+        "Communication",
+        "Attention to Detail"
+      ]
+    },
+    {
+      "title": "Web Developer",
+      "category": "Frontend & Full-Stack",
+      "experience_level": "Entry-Level / Fresher",
+      "description": "Builds responsive, accessible web applications across frontend interfaces and backend APIs.",
+      "required_technical_skills": [
+        "HTML5",
+        "CSS3",
+        "JavaScript",
+        "REST API",
+        "SQL",
+        "Git"
+      ],
+      "preferred_technical_skills": [
+        "React",
+        "Flask",
+        "Node.js",
+        "TypeScript",
+        "Bootstrap"
+      ],
+      "required_soft_skills": [
+        "Problem Solving",
+        "Communication",
+        "Collaboration"
+      ]
+    },
+    {
+      "title": "QA Tester",
+      "category": "Quality Engineering",
+      "experience_level": "Entry-Level / Fresher",
+      "description": "Designs test cases, executes manual and automated checks, and tracks software defects.",
+      "required_technical_skills": [
+        "Manual Testing",
+        "Automated Testing",
+        "Selenium",
+        "Pytest",
+        "SQL",
+        "Git"
+      ],
+      "preferred_technical_skills": [
+        "Python",
+        "Java",
+        "REST API",
+        "JUnit"
+      ],
+      "required_soft_skills": [
+        "Attention to Detail",
+        "Critical Thinking",
+        "Communication"
+      ]
+    },
+    {
+      "title": "Python Developer",
+      "category": "Backend & Scripting",
+      "experience_level": "Entry-Level / Fresher",
+      "description": "Develops backend web services, automation scripts, database integrations, and test suites in Python.",
+      "required_technical_skills": [
+        "Python",
+        "Flask",
+        "SQL",
+        "SQLite",
+        "REST API",
+        "Git",
+        "Pytest"
+      ],
+      "preferred_technical_skills": [
+        "Django",
+        "PostgreSQL",
+        "Docker",
+        "Linux"
+      ],
+      "required_soft_skills": [
+        "Problem Solving",
+        "Communication",
+        "Time Management"
+      ]
+    },
+    {
+      "title": "Machine Learning Engineer",
+      "category": "AI & Data Science",
+      "experience_level": "Entry-Level / Fresher",
+      "description": "Builds data preprocessing pipelines, trains supervised/unsupervised ML models, and evaluates performance.",
+      "required_technical_skills": [
+        "Python",
+        "Machine Learning",
+        "Scikit-learn",
+        "Pandas",
+        "NumPy",
+        "Statistics",
+        "SQL"
+      ],
+      "preferred_technical_skills": [
+        "Natural Language Processing",
+        "Deep Learning",
+        "TensorFlow",
+        "PyTorch",
+        "Git"
+      ],
+      "required_soft_skills": [
+        "Analytical Thinking",
+        "Problem Solving",
+        "Communication"
+      ]
+    }
+  ]
+}
